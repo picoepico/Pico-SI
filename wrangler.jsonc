@@ -4,6 +4,12 @@
   "main": "@astrojs/cloudflare/entrypoints/server",
   "compatibility_date": "2026-12-25",
   "compatibility_flags": ["global_fetch_strictly_public", "disable_nodejs_process_v2"],
+  "keep_vars": true,
+  "vars": {
+    "GITHUB_OWNER": "picoepico",
+    "GITHUB_REPO": "Pico-SI",
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAHBt5yEcnYRrLgQH"
+  },
   "assets": {
     "binding": "ASSETS",
     "directory": "./dist"
