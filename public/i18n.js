@@ -1,6 +1,7 @@
 window.PICO_I18N = {
   fr: {
-    subtitle: "Sciences de l'Ingénieur", btnFormulaire: "Formulaire", navCourses: "Cours & BAC", navQcm: "QCM Rapide",
+    subtitle: "Sciences de l'Ingénieur", btnFormulaire: "Formulaire",
+    navCourses: "Cours", navBac: "Examens BAC", navQcm: "QCM Rapide",
     navTools: "Outils SI", navContribute: "Contribuer", navAbout: "À propos", navAdmin: "Admin",
     progressLabel: "Progression", btnReset: "Réinitialiser", secLessons: "Cours, Résumés & Exercices",
     secBac: "Examens Nationaux (BAC) — Filtrables par notion", qcmTitle: "Auto-évaluation rapide — 2STM",
@@ -15,17 +16,19 @@ window.PICO_I18N = {
     contribHelpSub: "Toutes les contributions sont vérifiées avant publication.",
     contribTip1: "Mettez votre PDF sur Google Drive (accès « Tous les utilisateurs disposant du lien »).",
     contribTip2: "Précisez la filière et le chapitre exact dans la note.",
-    contribTip3: "Votre nom apparaîtra en remerciement si vous le souhaitez (ou en anonyme).",
-    aboutCreatorTitle: "Anas Ouaddaf — Fondateur de Pico SI",
+    contribTip3: "Votre nom apparaîtra en remerciement si vous le souhaitez.",
+    aboutCreatorTitle: "Anas — Fondateur de Pico SI",
     aboutCreatorSub: "Élève en 2ème Bac Sciences et Technologies Mécaniques (2STM) · Maroc",
-    aboutMission1: "<strong>Pico SI</strong> est une plateforme éducative gratuite et sans publicité, créée dans le cadre du partage du savoir pour aider les élèves des filières techniques et scientifiques marocaines (TCT, 1STE, 1STM, 2STE, 2STM, 2SMB).",
+    aboutMission1: "<strong>Pico SI</strong> est une plateforme éducative gratuite et sans publicité, créée dans le cadre du partage du savoir (<em>Fi Sabilillah</em>) pour aider les élèves des filières techniques et scientifiques marocaines (TCT, 1STE, 1STM, 2STE, 2STM, 2SMB).",
     aboutMission2: "L'objectif est de regrouper des cours clairs, les annales du Baccalauréat classées par notions, des outils de calcul et l'assistant intelligent <strong>anas-bot</strong> dédié uniquement aux Sciences de l'Ingénieur.",
     aboutContactTitle: "Contact & Réseaux Sociaux", aboutContactSub: "Pour proposer une amélioration ou collaborer sur du contenu :",
     btnRead: "Lire PDF", btnVideo: "Vidéo", btnAskBot: "anas-bot", doneLabel: "Terminé", allTags: "Tous",
-    emptyFiliere: "Aucun cours ajouté pour cette filière pour le moment. Vous pouvez en ajouter via /admin ou contribuer !"
+    emptyFiliere: "Aucun cours ajouté pour cette filière pour le moment. Vous pouvez en ajouter via /admin ou contribuer !",
+    emptyBac: "Aucun examen BAC ajouté pour cette filière pour le moment."
   },
   ar: {
-    subtitle: "علوم المهندس — المغرب", btnFormulaire: "ملخص القوانين", navCourses: "الدروس والباك", navQcm: "اختبار QCM",
+    subtitle: "علوم المهندس — المغرب", btnFormulaire: "ملخص القوانين",
+    navCourses: "الدروس", navBac: "الوطنيات (BAC)", navQcm: "اختبار QCM",
     navTools: "أدوات هندسية", navContribute: "ساهم معنا", navAbout: "عن الموقع", navAdmin: "الإدارة",
     progressLabel: "تقدم المراجعة", btnReset: "إعادة ضبط", secLessons: "الدروس، الملخصات والتمارين",
     secBac: "الامتحانات الوطنية (<span class='tech-term'>BAC</span>) — قابلة للفرز حسب الدرس", qcmTitle: "اختبار سريع للمكتسبات — <span class='tech-term'>2STM</span>",
@@ -40,17 +43,19 @@ window.PICO_I18N = {
     contribHelpSub: "تتم مراجعة كل المساهمات قبل النشر لضمان الجودة.",
     contribTip1: "ارفع ملف <span class='tech-term'>PDF</span> على <span class='tech-term'>Google Drive</span> واجعل الوصول متاحاً عبر الرابط.",
     contribTip2: "حدد الشعبة والدرس المعني في الملاحظات.",
-    contribTip3: "سيُذكر اسمك في الشكر إذا أردت أو كفاعل خير.",
-    aboutCreatorTitle: "أنس وضاف — مؤسس منصة <span class='tech-term'>Pico SI</span>",
+    contribTip3: "سيُذكر اسمك في الشكر إذا أردت.",
+    aboutCreatorTitle: "أنس — مؤسس منصة <span class='tech-term'>Pico SI</span>",
     aboutCreatorSub: "تلميذ بالسنة الثانية بكالوريا علوم وتكنولوجيات ميكانيكية (<span class='tech-term'>2STM</span>) · المغرب",
     aboutMission1: "منصة <span class='tech-term'>Pico SI</span> هي مبادرة تعليمية مجانية 100% وبدون إعلانات، تهدف لنشر العلم في سبيل الله ومساعدة تلاميذ الشعب التقنية والعلمية بالمغرب (<span class='tech-term'>TCT, 1STE, 1STM, 2STE, 2STM, 2SMB</span>).",
     aboutMission2: "تجمع المنصة الدروس المنظمة، الامتحانات الوطنية المصنفة حسب الدروس، أدوات الحساب، والمساعد الذكي <span class='tech-term'>anas-bot</span> المخصص حصرياً لعلوم المهندس.",
     aboutContactTitle: "التواصل وحسابات السوشيال ميديا", aboutContactSub: "لاقتراح تحسين أو مشاركة محتوى تعليمي:",
     btnRead: "قراءة PDF", btnVideo: "فيديو", btnAskBot: "anas-bot", doneLabel: "مكتمل", allTags: "الكل",
-    emptyFiliere: "لم تتم إضافة دروس لهذه الشعبة بعد. يمكنك إضافتها من الإدارة أو عبر صفحة ساهم معنا!"
+    emptyFiliere: "لم تتم إضافة دروس لهذه الشعبة بعد. يمكنك إضافتها من الإدارة أو عبر صفحة ساهم معنا!",
+    emptyBac: "لم تتم إضافة امتحانات وطنية لهذه الشعبة بعد."
   },
   en: {
-    subtitle: "Engineering Sciences", btnFormulaire: "Formula Sheet", navCourses: "Courses & Exams", navQcm: "Quick Quiz",
+    subtitle: "Engineering Sciences", btnFormulaire: "Formula Sheet",
+    navCourses: "Courses", navBac: "BAC Exams", navQcm: "Quick Quiz",
     navTools: "SI Tools", navContribute: "Contribute", navAbout: "About", navAdmin: "Admin",
     progressLabel: "Progress", btnReset: "Reset", secLessons: "Lessons, Summaries & Exercises",
     secBac: "National Exams (BAC) — Filterable by topic", qcmTitle: "Quick Self-Check — 2STM",
@@ -65,14 +70,15 @@ window.PICO_I18N = {
     contribHelpSub: "All submissions are reviewed before publishing.",
     contribTip1: "Upload your PDF to Google Drive (set link access to Anyone with the link).",
     contribTip2: "Specify the track and lesson in the notes.",
-    contribTip3: "Your name can be credited or kept anonymous.",
-    aboutCreatorTitle: "Anas Ouaddaf — Founder of Pico SI",
+    contribTip3: "Your name can be credited if you wish.",
+    aboutCreatorTitle: "Anas — Founder of Pico SI",
     aboutCreatorSub: "2nd Year Bac Mechanical Sciences & Technologies (2STM) Student · Morocco",
     aboutMission1: "<strong>Pico SI</strong> is a free, ad-free educational platform built to share engineering knowledge openly with Moroccan technical & science high school students (TCT, 1STE, 1STM, 2STE, 2STM, 2SMB).",
     aboutMission2: "It brings together structured lessons, topic-tagged national BAC exams, engineering calculators, and <strong>anas-bot</strong>—an AI tutor strictly scoped to Engineering Sciences.",
     aboutContactTitle: "Contact & Social Links", aboutContactSub: "To suggest improvements or collaborate on content:",
     btnRead: "Read PDF", btnVideo: "Video", btnAskBot: "anas-bot", doneLabel: "Done", allTags: "All",
-    emptyFiliere: "No lessons added for this track yet. Add some via /admin or Contribute!"
+    emptyFiliere: "No lessons added for this track yet. Add some via /admin or Contribute!",
+    emptyBac: "No national BAC exams added for this track yet."
   }
 };
 
