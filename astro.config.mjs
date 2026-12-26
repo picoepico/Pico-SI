@@ -2,5 +2,9 @@ import { defineConfig } from 'astro/config';
 import cloudflare from '@astrojs/cloudflare';
 
 export default defineConfig({
-  adapter: cloudflare(),
+  output: 'static',
+  session: false,
+  adapter: cloudflare({
+    imageService: 'passthrough',
+  }),
 });
