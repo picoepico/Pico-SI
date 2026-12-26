@@ -6,7 +6,9 @@ const I18N = window.PICO_I18N || {};
 const QCMS = window.PICO_QCMS || [];
 
 const FILIERES = ["2STM", "2STE", "2SMB", "1STM", "1STE", "TCT"];
+const BAC_FILIERES = ["STM", "STE", "SMB"];
 let currentFiliere = "2STM";
+let currentBacFiliere = "STM";
 let currentLang = "fr";
 let activeTag = null;
 let activeBacTag = null;
@@ -66,21 +68,29 @@ async function initTurnstile() {
 }
 
 function renderFilierePills() {
-  const html = FILIERES.map(f =>
+  document.getElementById("filiere-pills").innerHTML = FILIERES.map(f =>
     `<button class="filiere-btn ${f === currentFiliere ? "active" : ""}" onclick="selectFiliere('${f}')">${f}</button>`
   ).join("");
-  document.getElementById("filiere-pills").innerHTML = html;
-  document.getElementById("bac-filiere-pills").innerHTML = html;
+  document.getElementById("bac-filiere-pills").innerHTML = BAC_FILIERES.map(f =>
+    `<button class="filiere-btn ${f === currentBacFiliere ? "active" : ""}" onclick="selectBacFiliere('${f}')">${f}</button>`
+  ).join("");
 }
 
 function selectFiliere(f) {
   currentFiliere = f;
   activeTag = null;
-  activeBacTag = null;
   botContext = `${f} · Général`;
   document.getElementById("bot-context-label").textContent = `Contexte: ${botContext}`;
   renderFilierePills();
   renderCourses();
+}
+
+function selectBacFiliere(f) {
+  currentBacFiliere = f;
+  activeBacTag = null;
+  botContext = `BAC ${f}`;
+  document.getElementById("bot-context-label").textContent = `Contexte: ${botContext}`;
+  renderFilierePills();
   renderBacs();
 }
 
@@ -157,7 +167,8 @@ function renderCourses() {
 function renderBacs() {
   const q = document.getElementById("bac-search-input").value.trim().toLowerCase();
   const t = I18N[currentLang] || I18N.fr;
-  const fBacs = BACS.filter(b => b.filiere === currentFiliere);
+  const normBac = (f) => (f || "").replace(/^2/, "");
+  const fBacs = BACS.filter(b => normBac(b.filiere) === currentBacFiliere);
   const notice = document.getElementById("bac-notice");
   const cont = document.getElementById("bac-container");
 
