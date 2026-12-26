@@ -39,8 +39,8 @@ collections:
       - label: Filière
         name: filiere
         widget: select
-        options: ["2STM", "2STE", "2SMB", "1STM", "1STE", "TCT"]
-        default: "2STM"
+        options: ["STM", "STE", "SMB"]
+        default: "STM"
       - { label: "Année (ex: 2024)", name: year, widget: number, default: 2024 }
       - label: Session
         name: session
