@@ -58,7 +58,8 @@ const picoPayload = JSON.stringify({ initialLessons, initialBacs }).replace(/</g
 
     <nav class="nav-bar">
       <div class="nav-inner">
-        <button class="nav-tab active" data-tab="courses" onclick="switchTab('courses')" data-i18n="navCourses">Cours &amp; BAC</button>
+        <button class="nav-tab active" data-tab="courses" onclick="switchTab('courses')" data-i18n="navCourses">Cours</button>
+        <button class="nav-tab" data-tab="bac" onclick="switchTab('bac')" data-i18n="navBac">Examens BAC</button>
         <button class="nav-tab" data-tab="qcm" onclick="switchTab('qcm')" data-i18n="navQcm">QCM Rapide</button>
         <button class="nav-tab" data-tab="tools" onclick="switchTab('tools')" data-i18n="navTools">Outils SI</button>
         <button class="nav-tab" data-tab="contribute" onclick="switchTab('contribute')" data-i18n="navContribute">Contribuer</button>
