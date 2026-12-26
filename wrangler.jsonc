@@ -3,7 +3,7 @@
   "name": "pico-si",
   "main": "@astrojs/cloudflare/entrypoints/server",
   "compatibility_date": "2026-12-25",
-  "compatibility_flags": ["global_fetch_strictly_public"],
+  "compatibility_flags": ["global_fetch_strictly_public", "disable_nodejs_process_v2"],
   "assets": {
     "binding": "ASSETS",
     "directory": "./dist"
