@@ -2,84 +2,8 @@ const rawDataEl = document.getElementById('pico-data');
 const parsedData = rawDataEl ? JSON.parse(rawDataEl.textContent || '{}') : {};
 const LESSONS = parsedData.initialLessons || [];
 const BACS = parsedData.initialBacs || [];
-
-const I18N = {
-  fr: {
-    subtitle: "Sciences de l'Ingénieur", btnFormulaire: "Formulaire", navCourses: "Cours & BAC", navQcm: "QCM Rapide",
-    navTools: "Outils SI", navContribute: "Contribuer", navAbout: "À propos", navAdmin: "Admin",
-    progressLabel: "Progression", btnReset: "Réinitialiser", secLessons: "Cours, Résumés & Exercices",
-    secBac: "Examens Nationaux (BAC) — Filtrables par notion", qcmTitle: "Auto-évaluation rapide — 2STM",
-    toolsTitle: "Calculatrices & Convertisseurs (Hors-ligne)", toolGearTitle: "Engrenages & Transmission",
-    toolGearSub: "Calcul du rapport r, vitesse N₂ et couple C₂ (η = 0.95)", toolRdmTitle: "RdM — Condition de résistance (Traction)",
-    toolRdmSub: "Vérification de σ = N / S ≤ Rpe", toolBinTitle: "Convertisseur Numérique (Décimal / Bin / Hex / Gray)",
-    toolBinSub: "Utile pour Chaîne d'information (TCT / STE / SMB)", contribTitle: "Contribuer — Partage du savoir (Fi Sabilillah)",
-    contribSub: "Partagez un résumé, un corrigé ou signalez une erreur. Aucun compte GitHub requis.",
-    lblName: "Nom (Optionnel)", lblFiliere: "Filière", lblType: "Type de contribution",
-    lblLink: "Lien du fichier (Google Drive / OneDrive / YouTube)", lblNote: "Note / Chapitre concerné",
-    btnSend: "Envoyer la contribution", contribHelpTitle: "Comment contribuer efficacement ?",
-    contribHelpSub: "Toutes les contributions sont vérifiées avant publication.",
-    contribTip1: "Mettez votre PDF sur Google Drive (accès « Tous les utilisateurs disposant du lien »).",
-    contribTip2: "Précisez la filière et le chapitre exact dans la note.",
-    contribTip3: "Votre nom apparaîtra en remerciement si vous le souhaitez (ou en anonyme).",
-    aboutCreatorTitle: "Anas — Fondateur de Pico SI",
-    aboutCreatorSub: "Élève en 2ème Bac Sciences et Technologies Mécaniques (2STM) · Maroc",
-    aboutMission1: "<strong>Pico SI</strong> est une plateforme éducative gratuite et sans publicité, créée dans le cadre du partage du savoir (<em>Fi Sabilillah</em>) pour aider les élèves des filières techniques et scientifiques marocaines (TCT, 1STE, 1STM, 2STE, 2STM, 2SMB).",
-    aboutMission2: "L'objectif est de regrouper des cours clairs, les annales du Baccalauréat classées par notions, des outils de calcul et l'assistant intelligent <strong>anas-bot</strong> dédié uniquement aux Sciences de l'Ingénieur.",
-    aboutContactTitle: "Contact & Réseaux Sociaux", aboutContactSub: "Pour proposer une amélioration ou collaborer sur du contenu :",
-    btnRead: "Lire PDF", btnVideo: "Vidéo", btnAskBot: "anas-bot", doneLabel: "Terminé", allTags: "Tous",
-    emptyFiliere: "Aucun cours ajouté pour cette filière pour le moment. Vous pouvez en ajouter via /admin ou contribuer !"
-  },
-  ar: {
-    subtitle: "علوم المهندس — المغرب", btnFormulaire: "ملخص القوانين", navCourses: "الدروس والباك", navQcm: "اختبار QCM",
-    navTools: "أدوات هندسية", navContribute: "ساهم معنا", navAbout: "عن الموقع", navAdmin: "الإدارة",
-    progressLabel: "تقدم المراجعة", btnReset: "إعادة ضبط", secLessons: "الدروس، الملخصات والتمارين",
-    secBac: "الامتحانات الوطنية (<span class='tech-term'>BAC</span>) — قابلة للفرز حسب الدرس", qcmTitle: "اختبار سريع للمكتسبات — <span class='tech-term'>2STM</span>",
-    toolsTitle: "حاسبات ومحولات هندسية (تعمل بدون أنترنت)", toolGearTitle: "المسننات ونقل القدرة (<span class='tech-term'>Engrenages</span>)",
-    toolGearSub: "حساب نسبة النقل <span class='tech-term'>r</span>، السرعة <span class='tech-term'>N₂</span> والعزم <span class='tech-term'>C₂</span>",
-    toolRdmTitle: "مقاومة المواد (<span class='tech-term'>RdM</span>) — شرط المقاومة", toolRdmSub: "التحقق من العلاقة <span class='tech-term'>σ = N / S ≤ Rpe</span>",
-    toolBinTitle: "محول الأنظمة الرقمية (<span class='tech-term'>Bin / Hex / Gray</span>)", toolBinSub: "مفيد لجزء <span class='tech-term'>Chaîne d'information</span>",
-    contribTitle: "ساهم معنا — نشر العلم في سبيل الله", contribSub: "شارك ملخصاً، تصحيح امتحان وطني، أو أبلغ عن خطأ بدون الحاجة لحساب <span class='tech-term'>GitHub</span>.",
-    lblName: "الاسم (اختياري)", lblFiliere: "الشعبة", lblType: "نوع المساهمة",
-    lblLink: "رابط الملف (<span class='tech-term'>Google Drive / YouTube</span>)", lblNote: "ملاحظة أو الدرس المعني",
-    btnSend: "إرسال المساهمة", contribHelpTitle: "كيف تساهم بشكل فعال؟",
-    contribHelpSub: "تتم مراجعة كل المساهمات قبل النشر لضمان الجودة.",
-    contribTip1: "ارفع ملف <span class='tech-term'>PDF</span> على <span class='tech-term'>Google Drive</span> واجعل الوصول متاحاً عبر الرابط.",
-    contribTip2: "حدد الشعبة والدرس المعني في الملاحظات.",
-    contribTip3: "سيُذكر اسمك في الشكر إذا أردت أو كفاعل خير (صدقة جارية).",
-    aboutCreatorTitle: "أنس — مؤسس منصة <span class='tech-term'>Pico SI</span>",
-    aboutCreatorSub: "تلميذ بالسنة الثانية بكالوريا علوم وتكنولوجيات ميكانيكية (<span class='tech-term'>2STM</span>) · المغرب",
-    aboutMission1: "منصة <span class='tech-term'>Pico SI</span> هي مبادرة تعليمية مجانية 100% وبدون إعلانات، تهدف لنشر العلم في سبيل الله ومساعدة تلاميذ الشعب التقنية والعلمية بالمغرب (<span class='tech-term'>TCT, 1STE, 1STM, 2STE, 2STM, 2SMB</span>).",
-    aboutMission2: "تجمع المنصة الدروس المنظمة، الامتحانات الوطنية المصنفة حسب الدروس، أدوات الحساب، والمساعد الذكي <span class='tech-term'>anas-bot</span> المخصص حصرياً لعلوم المهندس.",
-    aboutContactTitle: "التواصل وحسابات السوشيال ميديا", aboutContactSub: "لاقتراح تحسين أو مشاركة محتوى تعليمي:",
-    btnRead: "قراءة PDF", btnVideo: "فيديو", btnAskBot: "anas-bot", doneLabel: "مكتمل", allTags: "الكل",
-    emptyFiliere: "لم تتم إضافة دروس لهذه الشعبة بعد. يمكنك إضافتها من الإدارة أو عبر صفحة ساهم معنا!"
-  },
-  en: {
-    subtitle: "Engineering Sciences", btnFormulaire: "Formula Sheet", navCourses: "Courses & Exams", navQcm: "Quick Quiz",
-    navTools: "SI Tools", navContribute: "Contribute", navAbout: "About", navAdmin: "Admin",
-    progressLabel: "Progress", btnReset: "Reset", secLessons: "Lessons, Summaries & Exercises",
-    secBac: "National Exams (BAC) — Filterable by topic", qcmTitle: "Quick Self-Check — 2STM",
-    toolsTitle: "Offline Calculators & Converters", toolGearTitle: "Gears & Power Transmission",
-    toolGearSub: "Compute ratio r, output speed N₂ and torque C₂", toolRdmTitle: "Mechanics of Materials (RdM) — Stress Check",
-    toolRdmSub: "Check σ = N / S ≤ Rpe", toolBinTitle: "Digital Number Converter (Dec / Bin / Hex / Gray)",
-    toolBinSub: "Useful for Information Chain (TCT / STE / SMB)", contribTitle: "Contribute — Open Knowledge",
-    contribSub: "Share a summary, exam solution, or report an issue. No GitHub account needed.",
-    lblName: "Name (Optional)", lblFiliere: "Track / Filière", lblType: "Contribution Type",
-    lblLink: "File Link (Google Drive / OneDrive / YouTube)", lblNote: "Notes / Topic",
-    btnSend: "Submit Contribution", contribHelpTitle: "How to contribute effectively?",
-    contribHelpSub: "All submissions are reviewed before publishing.",
-    contribTip1: "Upload your PDF to Google Drive (set link access to Anyone with the link).",
-    contribTip2: "Specify the track and lesson in the notes.",
-    contribTip3: "Your name can be credited or kept anonymous.",
-    aboutCreatorTitle: "Anas — Founder of Pico SI",
-    aboutCreatorSub: "2nd Year Bac Mechanical Sciences & Technologies (2STM) Student · Morocco",
-    aboutMission1: "<strong>Pico SI</strong> is a free, ad-free educational platform built to share engineering knowledge openly with Moroccan technical & science high school students (TCT, 1STE, 1STM, 2STE, 2STM, 2SMB).",
-    aboutMission2: "It brings together structured lessons, topic-tagged national BAC exams, engineering calculators, and <strong>anas-bot</strong>—an AI tutor strictly scoped to Engineering Sciences.",
-    aboutContactTitle: "Contact & Social Links", aboutContactSub: "To suggest improvements or collaborate on content:",
-    btnRead: "Read PDF", btnVideo: "Video", btnAskBot: "anas-bot", doneLabel: "Done", allTags: "All",
-    emptyFiliere: "No lessons added for this track yet. Add some via /admin or Contribute!"
-  }
-};
+const I18N = window.PICO_I18N || {};
+const QCMS = window.PICO_QCMS || [];
 
 const FILIERES = ["2STM", "2STE", "2SMB", "1STM", "1STE", "TCT"];
 let currentFiliere = "2STM";
@@ -90,27 +14,6 @@ let qcmAnswered = {};
 let botContext = "2STM · Général";
 let turnstileToken = "";
 let turnstileRendered = false;
-
-const QCMS = [
-  {
-    id: "q1",
-    q: { fr: "Dans un engrenage cylindrique extérieur, Z₁ = 20 et Z₂ = 60. Quel est |r| = N₂/N₁ ?", ar: "في مسنن خارجي، <span class='tech-term'>Z₁ = 20</span> و <span class='tech-term'>Z₂ = 60</span>. ما قيمة <span class='tech-term'>|r| = N₂/N₁</span>؟", en: "With Z₁ = 20 and Z₂ = 60, what is |r| = N₂/N₁?" },
-    opts: ["3", "1/3 (0.333)", "40", "1200"], ans: 1,
-    explain: { fr: "r = Z₁ / Z₂ = 20 / 60 = 1/3.", ar: "<span class='tech-term'>r = Z₁ / Z₂ = 20 / 60 = 1/3</span>.", en: "r = Z₁ / Z₂ = 1/3." }
-  },
-  {
-    id: "q2",
-    q: { fr: "En traction simple, quelle est la formule de la contrainte normale σ ?", ar: "في الشد البسيط، ما هي علاقة الإجهاد العادي <span class='tech-term'>σ</span>؟", en: "In uniaxial tension, what is the normal stress formula σ?" },
-    opts: ["σ = N × S", "σ = N / S", "σ = Mt / (I₀/v)", "σ = Mf / (Igz/v)"], ans: 1,
-    explain: { fr: "σ = N / S (avec N en Newton et S en mm² ⇒ σ en MPa).", ar: "<span class='tech-term'>σ = N / S</span> وتعطي <span class='tech-term'>MPa</span>.", en: "σ = N / S (MPa)." }
-  },
-  {
-    id: "q3",
-    q: { fr: "Dans un GRAFCET, une transition est franchie lorsque :", ar: "في <span class='tech-term'>GRAFCET</span>، يتم عبور الانتقال عندما:", en: "In a GRAFCET, a transition fires when:" },
-    opts: ["La réceptivité associée est vraie uniquement", "L'étape amont est active uniquement", "Toutes les étapes amont sont actives ET la réceptivité associée est vraie", "L'étape aval est déjà active"], ans: 2,
-    explain: { fr: "Règle 2 : Validation (étapes amont actives) + Réceptivité vraie.", ar: "القاعدة الثانية: المراحل السابقة نشطة وشرط الاستقبال صحيح.", en: "Rule 2: Preceding steps active AND receptivity true." }
-  }
-];
 
 function toggleDone(id) {
   completedIds = completedIds.includes(id) ? completedIds.filter(x => x !== id) : [...completedIds, id];
@@ -125,7 +28,7 @@ function setLang(lang) {
   ["fr", "ar", "en"].forEach(l => document.getElementById("lang-" + l).classList.toggle("active", l === lang));
   document.querySelectorAll("[data-i18n]").forEach(el => {
     const key = el.getAttribute("data-i18n");
-    if (I18N[lang][key]) el.innerHTML = I18N[lang][key];
+    if (I18N[lang] && I18N[lang][key]) el.innerHTML = I18N[lang][key];
   });
   renderCoursesAndBac();
   renderQcm();
@@ -180,7 +83,7 @@ function clearFilters() { activeTag = null; document.getElementById("search-inpu
 
 function renderCoursesAndBac() {
   const q = document.getElementById("search-input").value.trim().toLowerCase();
-  const t = I18N[currentLang];
+  const t = I18N[currentLang] || I18N.fr;
   const fLessons = LESSONS.filter(l => l.filiere === currentFiliere);
   const fBacs = BACS.filter(b => b.filiere === currentFiliere);
   const notice = document.getElementById("filiere-notice");
@@ -231,10 +134,10 @@ function renderCoursesAndBac() {
           </div>
           <div class="card-actions">
             <div class="btn-group">
-              <button class="btn-sm btn-primary" onclick="openDoc('${encodeURIComponent(title)}', '${encodeURIComponent(l.pdf_url || '')}', 'pdf')">${t.btnRead}</button>
-              <button class="btn-sm" onclick="openDoc('${encodeURIComponent(title)}', '${encodeURIComponent(l.video_url || '')}', 'video')">▶ ${t.btnVideo}</button>
+              <button class="btn-sm btn-primary" onclick="openLessonDoc('${l.id}', 'pdf')">${t.btnRead}</button>
+              <button class="btn-sm" onclick="openLessonDoc('${l.id}', 'video')">▶ ${t.btnVideo}</button>
             </div>
-            <button class="btn-sm mono" onclick="askBotForLesson('${encodeURIComponent(l.title_fr)}', '${l.filiere} · ${l.code}')">${t.btnAskBot}</button>
+            <button class="btn-sm mono" onclick="askBotForLesson('${l.id}')">${t.btnAskBot}</button>
           </div>
         </div>
       </article>`;
@@ -258,10 +161,10 @@ function renderCoursesAndBac() {
           </div>
         </div>
         <div class="bac-files">
-          <button class="btn-sm" onclick="openDoc('Sujet', '${encodeURIComponent(b.sujet_url || '')}', 'pdf')">Sujet</button>
-          <button class="btn-sm" onclick="openDoc('Dossier Tech', '${encodeURIComponent(b.dt_url || '')}', 'pdf')">Dossier Tech</button>
-          <button class="btn-sm" onclick="openDoc('Dossier Rép', '${encodeURIComponent(b.dr_url || '')}', 'pdf')">Dossier Rép</button>
-          <button class="btn-sm btn-primary" onclick="openDoc('Corrigé', '${encodeURIComponent(b.corrige_url || '')}', 'pdf')">Corrigé</button>
+          <button class="btn-sm" onclick="openBacDoc('${b.id}', 'sujet_url', 'Sujet')">Sujet</button>
+          <button class="btn-sm" onclick="openBacDoc('${b.id}', 'dt_url', 'Dossier Tech')">Dossier Tech</button>
+          <button class="btn-sm" onclick="openBacDoc('${b.id}', 'dr_url', 'Dossier Rép')">Dossier Rép</button>
+          <button class="btn-sm btn-primary" onclick="openBacDoc('${b.id}', 'corrige_url', 'Corrigé')">Corrigé</button>
         </div>
       </div>`;
   }).join("");
@@ -315,4 +218,164 @@ function calcRdm() {
   const s = parseFloat(document.getElementById("r-s").value) || 1;
   const rpe = parseFloat(document.getElementById("r-rpe").value) || 0;
   const sigma = f / s, ok = sigma <= rpe;
-  document.getElementById("rdm-result").innerHTML = `σ = N / S = ${sigma.toFixed(2)} MPa<br><span class="${ok ? "status-ok" : "status-bad"}">${ok ? `✓ Vérif
+  document.getElementById("rdm-result").innerHTML = `σ = N / S = ${sigma.toFixed(2)} MPa<br><span class="${ok ? "status-ok" : "status-bad"}">${ok ? `✓ Vérifiée (≤ ${rpe} MPa)` : `✗ Non vérifiée (> ${rpe} MPa)`}</span>`;
+}
+function calcBin() {
+  let dec = Math.min(65535, Math.max(0, parseInt(document.getElementById("b-dec").value, 10) || 0));
+  document.getElementById("bin-result").innerHTML = `BIN  : ${dec.toString(2).padStart(8, "0")}<br>HEX  : 0x${dec.toString(16).toUpperCase().padStart(2, "0")}<br>GRAY : ${(dec ^ (dec >> 1)).toString(2).padStart(8, "0")}`;
+}
+
+function openFormulaire() {
+  document.getElementById("modal-title").textContent = (I18N[currentLang]?.btnFormulaire || "Formulaire") + " — 2STM";
+  document.getElementById("modal-body").innerHTML = `
+    <div class="formula-row"><span>Rapport d'engrenage</span><span class="formula-eq">r = ω₂/ω₁ = N₂/N₁ = Z₁/Z₂</span></div>
+    <div class="formula-row"><span>Entraxe (engrenage droit)</span><span class="formula-eq">a = m · (Z₁ + Z₂) / 2</span></div>
+    <div class="formula-row"><span>Puissance mécanique (Rotation)</span><span class="formula-eq">P = C · ω   (ω = π·N / 30)</span></div>
+    <div class="formula-row"><span>Rendement global</span><span class="formula-eq">η = Pu / Pa</span></div>
+    <div class="formula-row"><span>RdM : Traction / Compression</span><span class="formula-eq">σ = N / S ≤ Rpe  (Re / s)</span></div>
+    <div class="formula-row"><span>RdM : Torsion simple</span><span class="formula-eq">τmax = Mt / (I₀ / v) ≤ Rpg</span></div>
+    <div class="formula-row"><span>RdM : Flexion simple</span><span class="formula-eq">σmax = |Mfmax| / (Igz / v) ≤ Rpe</span></div>
+    <div class="formula-row"><span>Dynamique (PFD Rotation)</span><span class="formula-eq">Σ Mext = J · θ''</span></div>`;
+  document.getElementById("modal-backdrop").classList.add("open");
+}
+
+function toEmbedUrl(raw, mode) {
+  if (!raw) return "";
+  if (mode === "video") {
+    const m = raw.match(/(?:v=|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+    return m ? `https://www.youtube-nocookie.com/embed/${m[1]}` : raw;
+  }
+  const d = raw.match(/drive\.google\.com\/file\/d\/([^/]+)/);
+  return d ? `https://drive.google.com/file/d/${d[1]}/preview` : raw;
+}
+
+function openLessonDoc(id, mode) {
+  const l = LESSONS.find(x => x.id === id);
+  if (!l) return;
+  const title = currentLang === "ar" ? l.title_ar : (currentLang === "en" && l.title_en ? l.title_en : l.title_fr);
+  const rawUrl = mode === "video" ? (l.video_url || "") : (l.pdf_url || "");
+  showDocModal(title, rawUrl, mode);
+}
+
+function openBacDoc(id, field, label) {
+  const b = BACS.find(x => x.id === id);
+  if (!b) return;
+  showDocModal(`${label} — ${b.title_fr}`, b[field] || "", "pdf");
+}
+
+function showDocModal(title, rawUrl, mode) {
+  document.getElementById("modal-title").innerHTML = title;
+  if (!rawUrl) {
+    document.getElementById("modal-body").innerHTML = `<div class="empty-state">Ce document sera bientôt ajouté via <code>/admin</code>.</div>`;
+  } else {
+    const embed = toEmbedUrl(rawUrl, mode);
+    document.getElementById("modal-body").innerHTML = `
+      <div style="margin-bottom:0.75rem; display:flex; justify-content:flex-end;">
+        <a class="btn btn-sm btn-primary" href="${rawUrl}" target="_blank" rel="noopener">Ouvrir / Télécharger ↗</a>
+      </div>
+      <iframe src="${embed}" style="width:100%; height:62vh; border:1px solid var(--border); border-radius:6px;" allowfullscreen></iframe>`;
+  }
+  document.getElementById("modal-backdrop").classList.add("open");
+}
+
+function closeModal() { document.getElementById("modal-backdrop").classList.remove("open"); }
+
+async function submitContrib(e) {
+  e.preventDefault();
+  const btn = document.getElementById("contrib-submit-btn");
+  const status = document.getElementById("contrib-status");
+  btn.disabled = true;
+  status.innerHTML = "";
+  try {
+    const res = await fetch('/api/contribute', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: document.getElementById("c-name").value,
+        filiere: document.getElementById("c-filiere").value,
+        type: document.getElementById("c-type").value,
+        link: document.getElementById("c-link").value,
+        note: document.getElementById("c-note").value,
+        turnstileToken,
+      }),
+    });
+    const data = await res.json();
+    if (res.ok && data.ok) {
+      status.innerHTML = `<div class="alert alert-ok">Merci ! Contribution envoyée pour validation. Jazak Allahu Khayran.</div>`;
+      document.getElementById("contrib-form").reset();
+      if (window.turnstile) window.turnstile.reset();
+      turnstileToken = "";
+    } else {
+      status.innerHTML = `<div class="alert alert-err">${data.error || "Erreur lors de l'envoi."}</div>`;
+    }
+  } catch {
+    status.innerHTML = `<div class="alert alert-err">Erreur réseau. Réessaie plus tard.</div>`;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function toggleBot(forceOpen) {
+  const drawer = document.getElementById("bot-drawer");
+  if (forceOpen === true) drawer.classList.add("open");
+  else drawer.classList.toggle("open");
+  if (drawer.classList.contains("open") && document.getElementById("bot-messages").children.length === 0) {
+    appendBotMsg("bot", "Bonjour ! Je suis anas-bot, dédié aux Sciences de l'Ingénieur (SI). Pose-moi une question sur tes cours ou examens.");
+  }
+}
+
+function askBotForLesson(id) {
+  const l = LESSONS.find(x => x.id === id);
+  if (!l) return;
+  botContext = `${l.filiere} · ${l.code}`;
+  document.getElementById("bot-context-label").textContent = `Contexte: ${botContext}`;
+  toggleBot(true);
+  appendBotMsg("bot", `Chapitre sélectionné : ${l.title_fr}. Que veux-tu comprendre ?`);
+}
+
+function appendBotMsg(type, text) {
+  const box = document.getElementById("bot-messages");
+  const div = document.createElement("div");
+  div.className = "msg " + (type === "user" ? "msg-user" : type === "blocked" ? "msg-blocked" : "msg-bot");
+  div.textContent = text;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+  return div;
+}
+
+function sendQuick(text) { document.getElementById("bot-input").value = text; sendBotMsg(new Event('submit')); }
+
+async function sendBotMsg(e) {
+  e.preventDefault();
+  const input = document.getElementById("bot-input");
+  const btn = document.getElementById("bot-send-btn");
+  const q = input.value.trim();
+  if (!q) return;
+  input.value = "";
+  appendBotMsg("user", q);
+  btn.disabled = true;
+  const loading = appendBotMsg("bot", "...");
+  try {
+    const res = await fetch('/api/bot', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question: q, context: botContext }),
+    });
+    const data = await res.json();
+    loading.className = "msg " + (data.in_si_scope === false ? "msg-blocked" : "msg-bot");
+    loading.textContent = data.reply || "Aucune réponse reçue.";
+  } catch {
+    loading.className = "msg msg-blocked";
+    loading.textContent = "Erreur de connexion avec anas-bot.";
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+renderFilierePills();
+renderCoursesAndBac();
+renderQcm();
+calcGear();
+calcRdm();
+calcBin();
+// END_APP
