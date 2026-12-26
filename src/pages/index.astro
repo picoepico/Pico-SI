@@ -281,10 +281,16 @@ const picoPayload = JSON.stringify({ initialLessons, initialBacs }).replace(/</g
 
   <aside class="bot-drawer" id="bot-drawer" aria-label="anas-bot">
     <div class="bot-head">
+      <div style="display:flex; align-items:center; gap:0.45rem;">
+        <span class="bot-dot"></span>
+        <strong class="mono">anas-bot</strong>
+        <span class="module-code">SI Only</span>
+      </div>
       <div style="display:flex; gap:0.35rem;">
         <button class="btn-sm" id="bot-expand-btn" onclick="toggleBotExpand()" title="Agrandir / Réduire">⤢</button>
         <button class="btn-sm" onclick="toggleBot()">✕</button>
       </div>
+    </div>
     <div class="bot-context">
       <span id="bot-context-label">Contexte: 2STM · Général</span>
       <span>SI Guardrail</span>
