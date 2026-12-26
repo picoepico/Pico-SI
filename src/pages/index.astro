@@ -84,7 +84,7 @@ const picoPayload = JSON.stringify({ initialLessons, initialBacs }).replace(/</g
 
       <div class="search-panel">
         <div class="search-row">
-          <input type="search" id="search-input" class="search-input" oninput="renderCoursesAndBac()" placeholder="Rechercher un cours, RdM, Engrenages, BAC 2024..." />
+          <input type="search" id="search-input" class="search-input" oninput="renderCourses()" placeholder="Rechercher un cours, RdM, Engrenages..." />
           <button class="btn-sm" onclick="clearFilters()" data-i18n="btnReset">Réinitialiser</button>
         </div>
         <div class="tag-row" id="tag-row"></div>
@@ -98,8 +98,26 @@ const picoPayload = JSON.stringify({ initialLessons, initialBacs }).replace(/</g
           <span class="count-badge" id="lessons-count">0</span>
         </div>
         <div class="grid" id="lessons-grid"></div>
+      </div>
+    </section>
 
-        <div class="section-head">
+    <section id="tab-bac" class="hidden">
+      <div class="workspace-top">
+        <div class="filiere-pills" id="bac-filiere-pills"></div>
+      </div>
+
+      <div class="search-panel">
+        <div class="search-row">
+          <input type="search" id="bac-search-input" class="search-input" oninput="renderBacs()" placeholder="Rechercher par année ou système (ex: 2024, 2018, RdM)..." />
+          <button class="btn-sm" onclick="clearBacFilters()" data-i18n="btnReset">Réinitialiser</button>
+        </div>
+        <div class="tag-row" id="bac-tag-row"></div>
+      </div>
+
+      <div id="bac-notice" class="empty-state hidden"></div>
+
+      <div id="bac-container">
+        <div class="section-head" style="margin-top:0.5rem;">
           <h2 data-i18n="secBac">Examens Nationaux (BAC) — Filtrables par notion</h2>
           <span class="count-badge" id="bac-count">0</span>
         </div>
