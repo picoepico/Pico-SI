@@ -9,6 +9,7 @@ const FILIERES = ["2STM", "2STE", "2SMB", "1STM", "1STE", "TCT"];
 let currentFiliere = "2STM";
 let currentLang = "fr";
 let activeTag = null;
+let activeBacTag = null;
 let completedIds = JSON.parse(localStorage.getItem("pico_si_done") || "[]");
 let qcmAnswered = {};
 let botContext = "2STM · Général";
@@ -18,7 +19,7 @@ let turnstileRendered = false;
 function toggleDone(id) {
   completedIds = completedIds.includes(id) ? completedIds.filter(x => x !== id) : [...completedIds, id];
   localStorage.setItem("pico_si_done", JSON.stringify(completedIds));
-  renderCoursesAndBac();
+  renderCourses();
 }
 
 function setLang(lang) {
@@ -30,7 +31,8 @@ function setLang(lang) {
     const key = el.getAttribute("data-i18n");
     if (I18N[lang] && I18N[lang][key]) el.innerHTML = I18N[lang][key];
   });
-  renderCoursesAndBac();
+  renderCourses();
+  renderBacs();
   renderQcm();
 }
 
@@ -42,7 +44,7 @@ function toggleTheme() {
 }
 
 function switchTab(tab) {
-  ["courses", "qcm", "tools", "contribute", "about"].forEach(t => {
+  ["courses", "bac", "qcm", "tools", "contribute", "about"].forEach(t => {
     document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
   });
   document.querySelectorAll(".nav-tab[data-tab]").forEach(btn => btn.classList.toggle("active", btn.getAttribute("data-tab") === tab));
@@ -64,32 +66,37 @@ async function initTurnstile() {
 }
 
 function renderFilierePills() {
-  document.getElementById("filiere-pills").innerHTML = FILIERES.map(f =>
+  const html = FILIERES.map(f =>
     `<button class="filiere-btn ${f === currentFiliere ? "active" : ""}" onclick="selectFiliere('${f}')">${f}</button>`
   ).join("");
+  document.getElementById("filiere-pills").innerHTML = html;
+  document.getElementById("bac-filiere-pills").innerHTML = html;
 }
 
 function selectFiliere(f) {
   currentFiliere = f;
   activeTag = null;
+  activeBacTag = null;
   botContext = `${f} · Général`;
   document.getElementById("bot-context-label").textContent = `Contexte: ${botContext}`;
   renderFilierePills();
-  renderCoursesAndBac();
+  renderCourses();
+  renderBacs();
 }
 
-function setTag(tag) { activeTag = (activeTag === tag) ? null : tag; renderCoursesAndBac(); }
-function clearFilters() { activeTag = null; document.getElementById("search-input").value = ""; renderCoursesAndBac(); }
+function setTag(tag) { activeTag = (activeTag === tag) ? null : tag; renderCourses(); }
+function clearFilters() { activeTag = null; document.getElementById("search-input").value = ""; renderCourses(); }
+function setBacTag(tag) { activeBacTag = (activeBacTag === tag) ? null : tag; renderBacs(); }
+function clearBacFilters() { activeBacTag = null; document.getElementById("bac-search-input").value = ""; renderBacs(); }
 
-function renderCoursesAndBac() {
+function renderCourses() {
   const q = document.getElementById("search-input").value.trim().toLowerCase();
   const t = I18N[currentLang] || I18N.fr;
   const fLessons = LESSONS.filter(l => l.filiere === currentFiliere);
-  const fBacs = BACS.filter(b => b.filiere === currentFiliere);
   const notice = document.getElementById("filiere-notice");
   const cont = document.getElementById("courses-container");
 
-  if (fLessons.length === 0 && fBacs.length === 0) {
+  if (fLessons.length === 0) {
     notice.innerHTML = t.emptyFiliere;
     notice.classList.remove("hidden");
     cont.classList.add("hidden");
@@ -100,18 +107,18 @@ function renderCoursesAndBac() {
   notice.classList.add("hidden");
   cont.classList.remove("hidden");
 
-  const allTags = [...new Set([...fLessons.flatMap(l => l.tags || []), ...fBacs.flatMap(b => b.tags || [])])];
+  const allTags = [...new Set(fLessons.flatMap(l => l.tags || []))];
   document.getElementById("tag-row").innerHTML =
     `<span class="tag-chip ${activeTag === null ? "active" : ""}" onclick="setTag(null)">${t.allTags}</span>` +
     allTags.map(tag => `<span class="tag-chip ${activeTag === tag ? "active" : ""}" onclick="setTag('${tag}')">#${tag}</span>`).join("");
 
-  const filteredLessons = fLessons.filter(l => {
+  const filtered = fLessons.filter(l => {
     const text = `${l.title_fr} ${l.title_ar} ${l.title_en || ""} ${l.desc_fr} ${(l.tags || []).join(" ")}`.toLowerCase();
     return (!q || text.includes(q)) && (!activeTag || (l.tags || []).includes(activeTag));
   });
 
-  document.getElementById("lessons-count").textContent = filteredLessons.length;
-  document.getElementById("lessons-grid").innerHTML = filteredLessons.map(l => {
+  document.getElementById("lessons-count").textContent = filtered.length;
+  document.getElementById("lessons-grid").innerHTML = filtered.map(l => {
     const isDone = completedIds.includes(l.id);
     const title = currentLang === "ar" ? l.title_ar : (currentLang === "en" && l.title_en ? l.title_en : l.title_fr);
     const desc = currentLang === "ar" ? l.desc_ar : (currentLang === "en" && l.desc_en ? l.desc_en : l.desc_fr);
@@ -143,13 +150,39 @@ function renderCoursesAndBac() {
       </article>`;
   }).join("");
 
-  const filteredBacs = fBacs.filter(b => {
-    const text = `${b.title_fr} ${b.title_ar} ${b.system} ${(b.tags || []).join(" ")}`.toLowerCase();
-    return (!q || text.includes(q)) && (!activeTag || (b.tags || []).includes(activeTag));
+  const doneCount = fLessons.filter(l => completedIds.includes(l.id)).length;
+  updateProgress(doneCount, fLessons.length);
+}
+
+function renderBacs() {
+  const q = document.getElementById("bac-search-input").value.trim().toLowerCase();
+  const t = I18N[currentLang] || I18N.fr;
+  const fBacs = BACS.filter(b => b.filiere === currentFiliere);
+  const notice = document.getElementById("bac-notice");
+  const cont = document.getElementById("bac-container");
+
+  if (fBacs.length === 0) {
+    notice.innerHTML = t.emptyBac || t.emptyFiliere;
+    notice.classList.remove("hidden");
+    cont.classList.add("hidden");
+    document.getElementById("bac-tag-row").innerHTML = "";
+    return;
+  }
+  notice.classList.add("hidden");
+  cont.classList.remove("hidden");
+
+  const allTags = [...new Set(fBacs.flatMap(b => b.tags || []))];
+  document.getElementById("bac-tag-row").innerHTML =
+    `<span class="tag-chip ${activeBacTag === null ? "active" : ""}" onclick="setBacTag(null)">${t.allTags}</span>` +
+    allTags.map(tag => `<span class="tag-chip ${activeBacTag === tag ? "active" : ""}" onclick="setBacTag('${tag}')">#${tag}</span>`).join("");
+
+  const filtered = fBacs.filter(b => {
+    const text = `${b.year} ${b.session} ${b.title_fr} ${b.title_ar} ${b.system} ${(b.tags || []).join(" ")}`.toLowerCase();
+    return (!q || text.includes(q)) && (!activeBacTag || (b.tags || []).includes(activeBacTag));
   });
 
-  document.getElementById("bac-count").textContent = filteredBacs.length;
-  document.getElementById("bac-list").innerHTML = filteredBacs.map(b => {
+  document.getElementById("bac-count").textContent = filtered.length;
+  document.getElementById("bac-list").innerHTML = filtered.map(b => {
     const title = currentLang === "ar" ? b.title_ar : b.title_fr;
     return `
       <div class="bac-row">
@@ -157,7 +190,7 @@ function renderCoursesAndBac() {
           <h4>${title}</h4>
           <div class="bac-meta">
             <span style="font-size:0.82rem; color:var(--text-muted);">${b.system}</span>
-            ${(b.tags || []).map(tg => `<span class="mini-tag" onclick="setTag('${tg}')">#${tg}</span>`).join("")}
+            ${(b.tags || []).map(tg => `<span class="mini-tag" onclick="setBacTag('${tg}')">#${tg}</span>`).join("")}
           </div>
         </div>
         <div class="bac-files">
@@ -168,9 +201,6 @@ function renderCoursesAndBac() {
         </div>
       </div>`;
   }).join("");
-
-  const doneCount = fLessons.filter(l => completedIds.includes(l.id)).length;
-  updateProgress(doneCount, fLessons.length);
 }
 
 function updateProgress(done, total) {
@@ -253,8 +283,7 @@ function openLessonDoc(id, mode) {
   const l = LESSONS.find(x => x.id === id);
   if (!l) return;
   const title = currentLang === "ar" ? l.title_ar : (currentLang === "en" && l.title_en ? l.title_en : l.title_fr);
-  const rawUrl = mode === "video" ? (l.video_url || "") : (l.pdf_url || "");
-  showDocModal(title, rawUrl, mode);
+  showDocModal(title, mode === "video" ? (l.video_url || "") : (l.pdf_url || ""), mode);
 }
 
 function openBacDoc(id, field, label) {
@@ -373,7 +402,8 @@ async function sendBotMsg(e) {
 }
 
 renderFilierePills();
-renderCoursesAndBac();
+renderCourses();
+renderBacs();
 renderQcm();
 calcGear();
 calcRdm();
