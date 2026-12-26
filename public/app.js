@@ -355,6 +355,13 @@ async function submitContrib(e) {
   }
 }
 
+function toggleBotExpand() {
+  const drawer = document.getElementById("bot-drawer");
+  const btn = document.getElementById("bot-expand-btn");
+  const isExp = drawer.classList.toggle("expanded");
+  if (btn) btn.textContent = isExp ? "⤡" : "⤢";
+}
+
 function toggleBot(forceOpen) {
   const drawer = document.getElementById("bot-drawer");
   if (forceOpen === true) drawer.classList.add("open");
