@@ -1,0 +1,57 @@
+backend:
+  name: github
+  repo: picoepico/Pico-SI
+  branch: main
+
+media_folder: public/uploads
+public_folder: /uploads
+
+collections:
+  - name: lessons
+    label: "Cours & Résumés (الدروس)"
+    folder: src/content/lessons
+    create: true
+    slug: "{{fields.filiere}}-{{slug}}"
+    fields:
+      - label: Filière
+        name: filiere
+        widget: select
+        options: ["2STM", "2STE", "2SMB", "1STM", "1STE", "TCT"]
+        default: "2STM"
+      - { label: "Code Module (ex: Transmettre · M1)", name: code, widget: string }
+      - { label: "Titre (FR)", name: title_fr, widget: string }
+      - { label: "Titre (AR + termes FR)", name: title_ar, widget: string }
+      - { label: "Titre (EN - optionnel)", name: title_en, widget: string, required: false }
+      - { label: "Description (FR)", name: desc_fr, widget: text }
+      - { label: "Description (AR)", name: desc_ar, widget: text }
+      - { label: "Description (EN - optionnel)", name: desc_en, widget: text, required: false }
+      - { label: "Tags (ex: RdM, Engrenages)", name: tags, widget: list, default: ["2STM"] }
+      - { label: "Fichier PDF (Upload < 25MB ou lien Drive)", name: pdf_url, widget: file, required: false }
+      - { label: "Lien Vidéo YouTube (optionnel)", name: video_url, widget: string, required: false }
+      - { label: "Ordre d'affichage", name: order, widget: number, default: 10, required: false }
+
+  - name: bacs
+    label: "Examens Nationaux (BAC)"
+    folder: src/content/bacs
+    create: true
+    slug: "bac-{{fields.year}}-{{fields.filiere}}-{{fields.session}}"
+    fields:
+      - label: Filière
+        name: filiere
+        widget: select
+        options: ["2STM", "2STE", "2SMB", "1STM", "1STE", "TCT"]
+        default: "2STM"
+      - { label: "Année (ex: 2024)", name: year, widget: number, default: 2024 }
+      - label: Session
+        name: session
+        widget: select
+        options: ["Normale", "Rattrapage"]
+        default: "Normale"
+      - { label: "Titre (FR)", name: title_fr, widget: string }
+      - { label: "Titre (AR)", name: title_ar, widget: string }
+      - { label: "Système étudié", name: system, widget: string }
+      - { label: "Tags des notions (ex: RdM, Grafcet)", name: tags, widget: list }
+      - { label: "Sujet (PDF ou lien)", name: sujet_url, widget: file, required: false }
+      - { label: "Dossier Technique", name: dt_url, widget: file, required: false }
+      - { label: "Dossier Réponses", name: dr_url, widget: file, required: false }
+      - { label: "Corrigé", name: corrige_url, widget: file, required: false }
