@@ -161,10 +161,10 @@ function renderCoursesAndBac() {
           </div>
         </div>
         <div class="bac-files">
-          <button class="btn-sm" onclick="openBacDoc('${b.id}', 'sujet_url', 'Sujet')">Sujet</button>
-          <button class="btn-sm" onclick="openBacDoc('${b.id}', 'dt_url', 'Dossier Tech')">Dossier Tech</button>
-          <button class="btn-sm" onclick="openBacDoc('${b.id}', 'dr_url', 'Dossier Rép')">Dossier Rép</button>
-          <button class="btn-sm btn-primary" onclick="openBacDoc('${b.id}', 'corrige_url', 'Corrigé')">Corrigé</button>
+          ${b.sujet_url ? `<button class="btn-sm" onclick="openBacDoc('${b.id}', 'sujet_url', 'Sujet')">Sujet</button>` : ''}
+          ${b.dt_url ? `<button class="btn-sm" onclick="openBacDoc('${b.id}', 'dt_url', 'Doc Ressource')">Doc Ressource</button>` : ''}
+          ${b.dr_url ? `<button class="btn-sm" onclick="openBacDoc('${b.id}', 'dr_url', 'Doc Réponse')">Doc Réponse</button>` : ''}
+          ${b.corrige_url ? `<button class="btn-sm btn-primary" onclick="openBacDoc('${b.id}', 'corrige_url', 'Corrigé')">Corrigé</button>` : ''}
         </div>
       </div>`;
   }).join("");
