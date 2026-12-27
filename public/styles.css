@@ -190,4 +190,11 @@ main { max-width: 1500px; margin: 0 auto; padding: 1.25rem 1.25rem 5rem; }
 .session-badge.normale { background: var(--accent-soft); color: var(--accent-text); border-color: transparent; }
 .session-badge.rattrapage { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
 .filter-pills { display: flex; gap: 0.35rem; flex-wrap: wrap; align-items: center; }
+.formula-card-title { font-size: 0.96rem; font-weight: 600; color: var(--accent-text); margin-bottom: 0.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+.formula-note { font-size: 0.74rem; color: var(--text-muted); font-family: var(--font-mono); }
+@media print {
+  header, .bot-fab, .bot-drawer, .search-panel, .no-print { display: none !important; }
+  body { background: #fff; color: #000; }
+  main { padding: 0; max-width: 100%; }
+}
 /* END_STYLES */
