@@ -18,7 +18,7 @@ const SI_MOROCCO_GLOSSARY = `LEXIQUE OFFICIEL SI MAROC (2STM / 2STE / 2SMB / 1ST
 
 const PICO_SI_INFO = `À PROPOS DE LA PLATEFORME PICO SI (Informations officielles vérifiées) :
 - Nom : Pico SI (p·SI), site : https://pico-si.pico-si.workers.dev/
-- Fondateur : Anas Ouaddaf, élève en 2ème Bac Sciences et Technologies Mécaniques (2STM) au Maroc.
+- Fondateur : Anas Ouaddaf (en arabe OBLIGATOIRE : أنس وضاف — n'écris jamais أوداف ou وداف), élève en 2ème Bac Sciences et Technologies Mécaniques (2STM) au Maroc
 - Objectif : Plateforme éducative 100% gratuite et sans publicité pour les élèves marocains (TCT, 1STE, 1STM, 2STE, 2STM, 2SMB).
 - Contact & Réseaux officiels d'Anas Ouaddaf :
   * Email : anasouaddaf@gmail.com
