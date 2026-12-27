@@ -55,6 +55,7 @@ function appendBotBubble(type, text, imgUrl) {
     div.appendChild(img);
   }
   const span = document.createElement('div');
+  span.setAttribute('dir', 'auto');
   span.innerHTML = formatBotHtml(text);
   div.appendChild(span);
   box.appendChild(div);
