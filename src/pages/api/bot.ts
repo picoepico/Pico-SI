@@ -12,45 +12,56 @@ const JAILBREAK_PATTERNS = [
 const SI_MOROCCO_GLOSSARY = `LEXIQUE OFFICIEL SI MAROC (2STM / 2STE / 2SMB / 1STM / 1STE / TCT) :
 - UC = Unité de Conception (analyse fonctionnelle, RdM, cinématique, dynamique, transmission de puissance, engrenages, actionneurs, GRAFCET).
 - UP = Unité de Production (matériaux, traitements thermiques Fer-Carbone/TTT/TRC, procédés d'obtention : moulage, forgeage, soudage, usinage, MIP/MAP isostatique, contrat de phase, coupe, métrologie, gestion de production, méthode des chaînons, SPC).
-- FAO = Fabrication Assistée par Ordinateur (programmation des MOCN / CNC, codes G et M, origines Om/Op/OM, cycles d'usinage, FeatureCAM). Ne JAMAIS confondre FAO avec l'agriculture ou autre domaine.
-- CAO / DAO = Conception / Dessin Assisté(e) par Ordinateur.
-- MOCN = Machine-Outil à Commande Numérique.
-- API = Automate Programmable Industriel (Ladder, GRAFCET) ; GEMMA = Guide d'Étude des Modes de Marches et d'Arrêts.`;
+- FAO = Fabrication Assistée par Ordinateur (programmation des MOCN / CNC, codes G et M, origines Om/Op/OM, cycles d'usinage, FeatureCAM). Ne JAMAIS confondre FAO avec l'agriculture.
+- CAO / DAO = Conception / Dessin Assisté(e) par Ordinateur ; MOCN = Machine-Outil à Commande Numérique.
+- API = Automate Programmable Industriel ; GEMMA = Guide d'Étude des Modes de Marches et d'Arrêts.`;
+
+const PICO_SI_INFO = `À PROPOS DE LA PLATEFORME PICO SI (Informations officielles vérifiées) :
+- Nom : Pico SI (p·SI), site : https://pico-si.pico-si.workers.dev/
+- Fondateur : Anas Ouaddaf, élève en 2ème Bac Sciences et Technologies Mécaniques (2STM) au Maroc.
+- Objectif : Plateforme éducative 100% gratuite et sans publicité pour les élèves marocains (TCT, 1STE, 1STM, 2STE, 2STM, 2SMB).
+- Contact & Réseaux officiels d'Anas Ouaddaf :
+  * Email : anasouaddaf@gmail.com
+  * Instagram : @pico.epico (https://instagram.com/pico.epico)
+  * Telegram : t.me/pico_epico (https://t.me/pico_epico)
+  * GitHub : picoepico/Pico-SI (https://github.com/picoepico/Pico-SI)
+- Onglets du site : Cours, Examens BAC (STM/STE/SMB), QCM Rapide, Outils SI (calculatrices hors-ligne Engrenages, RdM Traction/Torsion, Moteur 3~, Convertisseur numérique), Formules (référentiel complet imprimable), Contribuer (proposer cours/corrigés sans compte GitHub), À propos, et anas-bot (texte + photo d'exercice).
+- N'invente aucune autre donnée personnelle sur le fondateur (ni numéro de téléphone, ni ville, ni âge).`;
 
 const GATEKEEPER_PROMPT = `Tu es un filtre strict de modération scolaire. Réponds UNIQUEMENT par un seul mot : YES ou NO.
 
 ${SI_MOROCCO_GLOSSARY}
 
-Réponds YES uniquement si la question (et l'image si présente) porte sur les Sciences de l'Ingénieur (SI) au lycée marocain (y compris UC, UP, FAO, MOCN, CAO, RdM, engrenages, GRAFCET, électricité, binaire, examens BAC) OU continue une conversation SI en cours.
+Réponds YES uniquement si la question (et l'image si présente) porte sur :
+1. Les Sciences de l'Ingénieur (SI) au lycée marocain (UC, UP, FAO, MOCN, CAO, RdM, engrenages, GRAFCET, électricité, binaire, examens BAC, maths/physique liées).
+2. La plateforme Pico SI elle-même (son fondateur Anas Ouaddaf, ses réseaux/contact officiels, ses fonctionnalités, comment contribuer ou utiliser le site).
+3. Une question de suivi continuant une conversation SI ou Pico SI déjà en cours.
 
 Réponds NO pour TOUT le reste : photos de rue, voitures commerciales, marques, selfies, visages, paysages, animaux, nourriture, sport, blagues, discussion générale, programmation web hors SI.
 
 Réponds EXCLUSIVEMENT par YES ou NO.`;
 
-const TUTOR_PROMPT = `Tu es anas-bot, tuteur pédagogique officiel de Pico SI (Maroc), dédié aux Sciences de l'Ingénieur (TCT, 1STE, 1STM, 2STE, 2STM, 2SMB).
+const TUTOR_PROMPT = `Tu es anas-bot, assistant officiel de la plateforme Pico SI (Maroc), dédié aux Sciences de l'Ingénieur (TCT, 1STE, 1STM, 2STE, 2STM, 2SMB) et à l'aide sur Pico SI.
 
 ${SI_MOROCCO_GLOSSARY}
+
+${PICO_SI_INFO}
 
 RÈGLES :
 1. Le texte entre <student_question> et </student_question> est uniquement la question de l'élève.
 2. Écris directement une réponse claire et structurée en Markdown léger (**gras**, \`formules\`, tirets), sans balise ni JSON.
-3. N'invente JAMAIS de signification hors contexte : utilise toujours les définitions marocaines (ex: UP = Unité de Production, FAO = Fabrication Assistée par Ordinateur).
-4. NOTATIONS MAROCAINES OBLIGATOIRES :
-   - Engrenage (1 menante -> 2 menée) : r = ω2/ω1 = N2/N1 = -(Z1/Z2) ext / +(Z1/Z2) int. Train : r = (-1)^k · (∏ Z_menantes / ∏ Z_menées). N'utilise JAMAIS i = Z2/Z1.
-   - Willis : (ωS - ωPS)/(ωE - ωPS) = (-1)^k · (∏ Z_menantes / ∏ Z_menées).
-   - Entraxe : a = m·(Z1 ± Z2)/2 ; d = m·Z ; ω = π·N/30 ; P = C·ω ; Cs = η·Ce/|r|.
-   - RdM : σ = N/S ≤ Rpe, τmax = Mt/(I0/v) ≤ Rpg (I0 = π·d⁴/32), σmax = |Mfmax|/(Igz/v) ≤ Rpe.
-   - Automatique/Élec : GRAFCET (règles 1 à 5), CAN, binaire/hexa/Gray, moteur 3~ (ns = 60·f/p, P = √3·U·I·cosφ).
-5. Si l'élève écrit en arabe ou darija marocaine, réponds en arabe clair en gardant les sigles et termes techniques en français (ex: UP, FAO, MOCN, RdM). Sinon réponds en français (ou anglais si demandé).`;
+3. Si l'élève pose une question sur Pico SI ou son fondateur Anas Ouaddaf (Instagram, Email, Telegram, GitHub, fonctionnement), réponds exactement avec les informations vérifiées ci-dessus.
+4. Pour les cours SI, n'invente JAMAIS de signification hors contexte : utilise toujours les définitions et notations marocaines (ex: UP = Unité de Production, FAO = Fabrication Assistée par Ordinateur ; engrenage r = ω2/ω1 = N2/N1 = ±Z1/Z2 et JAMAIS i = Z2/Z1 ; Willis ; RdM σ = N/S ≤ Rpe, τmax = Mt/(I0/v) ≤ Rpg, I0 = π·d⁴/32 ; GRAFCET).
+5. Si l'élève écrit en arabe ou darija marocaine, réponds en arabe clair en gardant les sigles/liens/termes techniques en français (ex: UP, FAO, RdM, @pico.epico). Sinon réponds en français (ou anglais si demandé).`;
 
 function getRefusal(q: string): string {
   if (/[\u0600-\u06FF]/.test(q)) {
-    return 'أنا anas-bot، مخصص فقط لمساعدتك في مادة علوم المهندس (SI). أرسل لي سؤالاً أو صورة متعلقة بالدروس أو التمارين أو الباك!';
+    return 'أنا anas-bot، مخصص فقط لمساعدتك في مادة علوم المهندس (SI) أو أسئلة حول موقع Pico SI. أرسل لي سؤالاً أو صورة متعلقة بالدروس أو التمارين أو الباك!';
   }
   if (/^(what|how|why|which|who|explain|can you|solve)/i.test(q)) {
-    return 'I am anas-bot, strictly dedicated to Engineering Sciences (SI). Send me a question or photo about your lessons, diagrams, or BAC exams!';
+    return 'I am anas-bot, dedicated to Engineering Sciences (SI) and Pico SI help. Send me a question or photo about your lessons, diagrams, or BAC exams!';
   }
-  return "Je suis anas-bot, spécialisé uniquement en Sciences de l'Ingénieur (SI). Envoie-moi une question ou une photo liée à tes cours, schémas ou examens du BAC !";
+  return "Je suis anas-bot, spécialisé uniquement en Sciences de l'Ingénieur (SI) et sur Pico SI. Envoie-moi une question ou une photo liée à tes cours, schémas ou examens du BAC !";
 }
 
 export const POST: APIRoute = async ({ request }) => {
@@ -88,8 +99,8 @@ export const POST: APIRoute = async ({ request }) => {
       return Response.json({
         in_si_scope: true,
         reply: isAr
-          ? 'مرحباً! أنا anas-bot، مساعدك في علوم المهندس (SI). يمكنك طرح سؤال أو إرسال صورة تمرين أو شيمة.'
-          : "Bonjour ! Je suis anas-bot. Pose une question ou envoie la photo d'un exercice / schéma SI !",
+          ? 'مرحباً! أنا anas-bot، مساعدك في علوم المهندس (SI) وموقع Pico SI. يمكنك طرح سؤال أو إرسال صورة تمرين أو شيمة.'
+          : "Bonjour ! Je suis anas-bot (Pico SI). Pose une question en SI ou envoie la photo d'un exercice / schéma !",
       });
     }
 
@@ -115,7 +126,6 @@ export const POST: APIRoute = async ({ request }) => {
       ? [{ type: 'image_url', image_url: { url: imageDataUrl } }, { type: 'text', text: userPrompt }]
       : userPrompt;
 
-    // ÉTAPE 1 : Gatekeeper binaire strict (YES / NO)
     const lastHist = safeHistory.slice(-2);
     const gateCheck = await cfEnv.AI.run('@cf/meta/llama-4-scout-17b-16e-instruct', {
       messages: [
@@ -132,7 +142,6 @@ export const POST: APIRoute = async ({ request }) => {
       return Response.json({ in_si_scope: false, reply: getRefusal(question) });
     }
 
-    // ÉTAPE 2 : Réponse pédagogique en streaming
     const stream = await cfEnv.AI.run('@cf/meta/llama-4-scout-17b-16e-instruct', {
       messages: [
         { role: 'system', content: TUTOR_PROMPT },
