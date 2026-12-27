@@ -418,4 +418,7 @@ async function sendBotMsg(e) {
 applyTheme(localStorage.getItem("pico_si_theme") || "light");
 setLang(currentLang);
 calcGear(); calcRdm(); calcTorsion(); calcMotor(); calcBin();
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(() => {});
+}
 // END_APP
