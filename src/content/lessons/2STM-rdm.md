@@ -8,7 +8,6 @@ desc_fr: 'But et hypothèses de la RdM, coupure dans une poutre, torseur de coh�
 desc_ar: أهداف وفرضيات مقاومة المواد، القطع في عارضة، موتر التماسك (Torseur de cohésion)، الإجهادات البسيطة ومتجهات الإجهاد. إعداد الأستاذ الزهراوي.
 desc_en: 'Goals and assumptions of RdM, beam section cut, cohesion torser, simple loadings and stress vectors. Doc: Prof. Ezzahraoui.'
 tags:
-  - 2STM
   - RdM
 pdf_url: https://drive.google.com/file/d/1kSsvxcVX4v6l6J8O-7GHcarCh1jWMKgB/view?usp=drive_link
 video_url: ''
