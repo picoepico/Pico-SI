@@ -43,11 +43,6 @@ const picoPayload = JSON.stringify({ initialLessons, initialBacs }).replace(/</g
       </a>
 
       <div class="header-controls">
-        <button class="btn-sm" onclick="openFormulaire()">
-          <span class="mono">f(x)</span>
-          <span data-i18n="btnFormulaire">Formulaire</span>
-        </button>
-
         <div class="lang-group">
           <button onclick="setLang('fr')" id="lang-fr" class="active">FR</button>
           <button onclick="setLang('ar')" id="lang-ar">AR</button>
@@ -66,6 +61,7 @@ const picoPayload = JSON.stringify({ initialLessons, initialBacs }).replace(/</g
         <button class="nav-tab" data-tab="bac" onclick="switchTab('bac')" data-i18n="navBac">Examens BAC</button>
         <button class="nav-tab" data-tab="qcm" onclick="switchTab('qcm')" data-i18n="navQcm">QCM Rapide</button>
         <button class="nav-tab" data-tab="tools" onclick="switchTab('tools')" data-i18n="navTools">Outils SI</button>
+        <button class="nav-tab" data-tab="formulaire" onclick="switchTab('formulaire')" data-i18n="navFormulas">Formules</button>
         <button class="nav-tab" data-tab="contribute" onclick="switchTab('contribute')" data-i18n="navContribute">Contribuer</button>
         <button class="nav-tab" data-tab="about" onclick="switchTab('about')" data-i18n="navAbout">À propos</button>
       </div>
@@ -208,6 +204,21 @@ const picoPayload = JSON.stringify({ initialLessons, initialBacs }).replace(/</g
           <div class="result-panel" id="bin-result"></div>
         </div>
       </div>
+    </section>
+
+    <section id="tab-formulaire" class="hidden">
+      <div class="section-head" style="margin-top:0;">
+        <h2 data-i18n="formulasTitle">Formulaire officiel SI — Toutes les relations clés</h2>
+        <button class="btn-sm no-print" onclick="window.print()" data-i18n="btnPrintFormulas">Imprimer / PDF</button>
+      </div>
+      <div class="search-panel no-print">
+        <div class="search-row">
+          <input type="search" id="formula-search-input" class="search-input" oninput="renderFormulas()" placeholder="Chercher une formule (ex: Willis, RdM, Torsion, CAN)..." />
+          <button class="btn-sm" onclick="clearFormulaFilter()" data-i18n="btnReset">Réinitialiser</button>
+        </div>
+        <div class="filter-pills" id="formula-cat-pills"></div>
+      </div>
+      <div class="tools-grid" id="formula-grid"></div>
     </section>
 
     <section id="tab-contribute" class="hidden">
@@ -358,6 +369,7 @@ const picoPayload = JSON.stringify({ initialLessons, initialBacs }).replace(/</g
   <script id="pico-data" type="application/json" is:inline set:html={picoPayload}></script>
   <script src="/i18n.js" defer></script>
   <script src="/qcms.js" defer></script>
+  <script src="/formulas.js" defer></script>
   <script src="/app.js" defer></script>
 </body>
 </html>
