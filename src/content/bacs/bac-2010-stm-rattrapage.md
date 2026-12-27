@@ -3,7 +3,7 @@ filiere: STM
 year: 2010
 session: Rattrapage
 title_fr: BAC National 2010 — Session Rattrapage (2STM)
-title_ar: الامتحان الوطني للبكالوريا 2010 — الدورة الإستدراكية (STM)
+title_ar: الامتحان الوطني للبكالوريا 2010 — الدورة الإستدراكية (2STM)
 system: Direction hydraulique du bateau
 tags:
   - Grafcet
