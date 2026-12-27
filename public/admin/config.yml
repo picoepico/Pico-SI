@@ -50,7 +50,7 @@ collections:
       - { label: "Titre (FR)", name: title_fr, widget: string }
       - { label: "Titre (AR)", name: title_ar, widget: string }
       - { label: "Système étudié", name: system, widget: string }
-      - { label: "Tags des notions (ex: RdM, Grafcet)", name: tags, widget: list }
+      - { label: "Tags des notions (ex: RdM, Grafcet)", name: tags, widget: list, required: false }
       - { label: "Sujet (PDF ou lien)", name: sujet_url, widget: file, required: false }
       - { label: "Dossier Technique", name: dt_url, widget: file, required: false }
       - { label: "Dossier Réponses", name: dr_url, widget: file, required: false }
