@@ -48,7 +48,6 @@ const picoPayload = JSON.stringify({ initialLessons, initialBacs }).replace(/</g
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 </head>
 <body>
-
   <header>
     <div class="header-inner">
       <a href="#" class="brand" onclick="switchTab('courses'); return false;">
@@ -56,20 +55,15 @@ const picoPayload = JSON.stringify({ initialLessons, initialBacs }).replace(/</g
         <span>Pico SI</span>
         <span class="brand-sub" data-i18n="subtitle">Sciences de l'Ingénieur</span>
       </a>
-
       <div class="header-controls">
         <div class="lang-group">
           <button onclick="setLang('fr')" id="lang-fr" class="active">FR</button>
           <button onclick="setLang('ar')" id="lang-ar">AR</button>
           <button onclick="setLang('en')" id="lang-en">EN</button>
         </div>
-
-        <button class="btn-sm" onclick="toggleTheme()" title="Mode Sombre/Clair">
-          <span id="theme-icon">☾</span>
-        </button>
+        <button class="btn-sm" onclick="toggleTheme()" title="Mode Sombre/Clair"><span id="theme-icon">☾</span></button>
       </div>
     </div>
-
     <nav class="nav-bar">
       <div class="nav-inner">
         <button class="nav-tab active" data-tab="courses" onclick="switchTab('courses')" data-i18n="navCourses">Cours</button>
@@ -88,14 +82,10 @@ const picoPayload = JSON.stringify({ initialLessons, initialBacs }).replace(/</g
       <div class="workspace-top">
         <div class="filiere-pills" id="filiere-pills"></div>
         <div class="progress-box">
-          <div class="progress-meta">
-            <span data-i18n="progressLabel">Progression</span>
-            <span class="mono" id="progress-text">0 / 0 (0%)</span>
-          </div>
+          <div class="progress-meta"><span data-i18n="progressLabel">Progression</span><span class="mono" id="progress-text">0 / 0 (0%)</span></div>
           <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
         </div>
       </div>
-
       <div class="search-panel">
         <div class="search-row">
           <input type="search" id="search-input" class="search-input" oninput="renderCourses()" placeholder="Rechercher un cours, RdM, Engrenages..." />
@@ -103,14 +93,9 @@ const picoPayload = JSON.stringify({ initialLessons, initialBacs }).replace(/</g
         </div>
         <div class="tag-row" id="tag-row"></div>
       </div>
-
       <div id="filiere-notice" class="empty-state hidden"></div>
-
       <div id="courses-container">
-        <div class="section-head">
-          <h2 data-i18n="secLessons">Cours, Résumés &amp; Exercices</h2>
-          <span class="count-badge" id="lessons-count">0</span>
-        </div>
+        <div class="section-head"><h2 data-i18n="secLessons">Cours, Résumés &amp; Exercices</h2><span class="count-badge" id="lessons-count">0</span></div>
         <div class="grid" id="lessons-grid"></div>
       </div>
     </section>
@@ -119,14 +104,10 @@ const picoPayload = JSON.stringify({ initialLessons, initialBacs }).replace(/</g
       <div class="workspace-top">
         <div class="filiere-pills" id="bac-filiere-pills"></div>
         <div class="progress-box">
-          <div class="progress-meta">
-            <span data-i18n="progressLabel">Progression</span>
-            <span class="mono" id="bac-progress-text">0 / 0 (0%)</span>
-          </div>
+          <div class="progress-meta"><span data-i18n="progressLabel">Progression</span><span class="mono" id="bac-progress-text">0 / 0 (0%)</span></div>
           <div class="progress-track"><div class="progress-fill" id="bac-progress-fill"></div></div>
         </div>
       </div>
-
       <div class="search-panel">
         <div class="search-row">
           <input type="search" id="bac-search-input" class="search-input" oninput="renderBacs()" placeholder="Rechercher par année ou système (ex: 2014, 2010, Frein)..." />
@@ -135,33 +116,21 @@ const picoPayload = JSON.stringify({ initialLessons, initialBacs }).replace(/</g
         <div class="filter-pills" id="bac-session-pills"></div>
         <div class="tag-row" id="bac-tag-row"></div>
       </div>
-
       <div id="bac-notice" class="empty-state hidden"></div>
-
       <div id="bac-container">
-        <div class="section-head" style="margin-top:0.5rem;">
-          <h2 data-i18n="secBac">Examens Nationaux (BAC)</h2>
-          <span class="count-badge" id="bac-count">0</span>
-        </div>
+        <div class="section-head" style="margin-top:0.5rem;"><h2 data-i18n="secBac">Examens Nationaux (BAC)</h2><span class="count-badge" id="bac-count">0</span></div>
         <div class="bac-list" id="bac-list"></div>
       </div>
     </section>
 
     <section id="tab-qcm" class="hidden">
-      <div class="workspace-top">
-        <div class="filiere-pills" id="qcm-filiere-pills"></div>
-      </div>
-      <div class="section-head" style="margin-top:0.4rem;">
-        <h2 data-i18n="qcmTitle">Auto-évaluation rapide</h2>
-        <span class="mono count-badge" id="qcm-score">Score: 0 / 0</span>
-      </div>
+      <div class="workspace-top"><div class="filiere-pills" id="qcm-filiere-pills"></div></div>
+      <div class="section-head" style="margin-top:0.4rem;"><h2 data-i18n="qcmTitle">Auto-évaluation rapide</h2><span class="mono count-badge" id="qcm-score">Score: 0 / 0</span></div>
       <div id="qcm-container"></div>
     </section>
 
     <section id="tab-tools" class="hidden">
-      <div class="section-head" style="margin-top:0;">
-        <h2 data-i18n="toolsTitle">Calculatrices &amp; Convertisseurs (Hors-ligne)</h2>
-      </div>
+      <div class="section-head" style="margin-top:0;"><h2 data-i18n="toolsTitle">Calculatrices &amp; Convertisseurs (Hors-ligne)</h2></div>
       <div class="tools-grid">
         <div class="tool-box">
           <h3 data-i18n="toolGearTitle">Engrenages &amp; Transmission</h3>
@@ -174,7 +143,6 @@ const picoPayload = JSON.stringify({ initialLessons, initialBacs }).replace(/</g
           </div>
           <div class="result-panel" id="gear-result"></div>
         </div>
-
         <div class="tool-box">
           <h3 data-i18n="toolRdmTitle">RdM — Traction / Compression</h3>
           <p class="tool-sub" data-i18n="toolRdmSub">Vérification de σ = N / S ≤ Rpe</p>
@@ -185,7 +153,6 @@ const picoPayload = JSON.stringify({ initialLessons, initialBacs }).replace(/</g
           </div>
           <div class="result-panel" id="rdm-result"></div>
         </div>
-
         <div class="tool-box">
           <h3 data-i18n="toolTorTitle">RdM — Torsion simple (Arbre plein)</h3>
           <p class="tool-sub" data-i18n="toolTorSub">Calcul de I₀ = π·d⁴/32 et τmax = Mt / (I₀/v)</p>
@@ -196,7 +163,6 @@ const picoPayload = JSON.stringify({ initialLessons, initialBacs }).replace(/</g
           </div>
           <div class="result-panel" id="tor-result"></div>
         </div>
-
         <div class="tool-box">
           <h3 data-i18n="toolElecTitle">Moteur Triphasé (STE / TCT)</h3>
           <p class="tool-sub" data-i18n="toolElecSub">Vitesse de synchronisme ns, glissement g et puissance P</p>
@@ -208,14 +174,10 @@ const picoPayload = JSON.stringify({ initialLessons, initialBacs }).replace(/</g
           </div>
           <div class="result-panel" id="motor-result"></div>
         </div>
-
         <div class="tool-box">
           <h3 data-i18n="toolBinTitle">Convertisseur Numérique (Décimal / Bin / Hex / Gray)</h3>
           <p class="tool-sub" data-i18n="toolBinSub">Utile pour Chaîne d'information (TCT / STE / SMB)</p>
-          <div class="field" style="margin-bottom:0.8rem;">
-            <label>Décimal (0 – 65535)</label>
-            <input class="mono" type="number" id="b-dec" value="42" min="0" max="65535" oninput="calcBin()" />
-          </div>
+          <div class="field" style="margin-bottom:0.8rem;"><label>Décimal (0 – 65535)</label><input class="mono" type="number" id="b-dec" value="42" min="0" max="65535" oninput="calcBin()" /></div>
           <div class="result-panel" id="bin-result"></div>
         </div>
       </div>
@@ -243,45 +205,23 @@ const picoPayload = JSON.stringify({ initialLessons, initialBacs }).replace(/</g
           <p class="tool-sub" data-i18n="contribSub">Partagez un résumé, un corrigé ou signalez une erreur. Aucun compte GitHub requis.</p>
           <form id="contrib-form" onsubmit="submitContrib(event)">
             <div class="form-grid">
-              <div class="field">
-                <label data-i18n="lblName">Nom (Optionnel)</label>
-                <input type="text" id="c-name" placeholder="Ex: Anass" />
-              </div>
+              <div class="field"><label data-i18n="lblName">Nom (Optionnel)</label><input type="text" id="c-name" placeholder="Ex: Anass" /></div>
               <div class="field">
                 <label data-i18n="lblFiliere">Filière</label>
-                <select id="c-filiere">
-                  <option value="2STM">2STM</option>
-                  <option value="2STE">2STE</option>
-                  <option value="2SMB">2SMB</option>
-                  <option value="1STM">1STM</option>
-                  <option value="1STE">1STE</option>
-                  <option value="TCT">TCT</option>
-                </select>
+                <select id="c-filiere"><option value="2STM">2STM</option><option value="2STE">2STE</option><option value="2SMB">2SMB</option><option value="1STM">1STM</option><option value="1STE">1STE</option><option value="TCT">TCT</option></select>
               </div>
             </div>
             <div class="field" style="margin-bottom:0.6rem;">
               <label data-i18n="lblType">Type de contribution</label>
-              <select id="c-type">
-                <option value="Résumé de cours">Résumé / Fiche de révision</option>
-                <option value="Corrigé BAC">Corrigé d'examen BAC</option>
-                <option value="Vidéo explicative">Lien vidéo YouTube</option>
-                <option value="Correction erreur">Signaler une erreur</option>
-              </select>
+              <select id="c-type"><option value="Résumé de cours">Résumé / Fiche de révision</option><option value="Corrigé BAC">Corrigé d'examen BAC</option><option value="Vidéo explicative">Lien vidéo YouTube</option><option value="Correction erreur">Signaler une erreur</option></select>
             </div>
-            <div class="field" style="margin-bottom:0.6rem;">
-              <label data-i18n="lblLink">Lien du fichier (Google Drive / OneDrive / YouTube)</label>
-              <input class="mono" type="url" id="c-link" required placeholder="https://drive.google.com/..." />
-            </div>
-            <div class="field" style="margin-bottom:0.75rem;">
-              <label data-i18n="lblNote">Note / Chapitre concerné</label>
-              <textarea id="c-note" rows="3" placeholder="Ex: Résumé complet RdM flexion simple..."></textarea>
-            </div>
+            <div class="field" style="margin-bottom:0.6rem;"><label data-i18n="lblLink">Lien du fichier (Google Drive / OneDrive / YouTube)</label><input class="mono" type="url" id="c-link" required placeholder="https://drive.google.com/..." /></div>
+            <div class="field" style="margin-bottom:0.75rem;"><label data-i18n="lblNote">Note / Chapitre concerné</label><textarea id="c-note" rows="3" placeholder="Ex: Résumé complet RdM flexion simple..."></textarea></div>
             <div id="turnstile-box" style="margin-bottom:0.75rem;"></div>
             <button type="submit" class="btn-primary" id="contrib-submit-btn" data-i18n="btnSend">Envoyer la contribution</button>
             <div id="contrib-status"></div>
           </form>
         </div>
-
         <div class="tool-box">
           <h3 data-i18n="contribHelpTitle">Comment contribuer efficacement ?</h3>
           <p class="tool-sub" data-i18n="contribHelpSub">Toutes les contributions sont vérifiées avant publication pour garantir l'exactitude scientifique.</p>
@@ -304,68 +244,51 @@ const picoPayload = JSON.stringify({ initialLessons, initialBacs }).replace(/</g
               <p class="tool-sub" style="margin:0;" data-i18n="aboutCreatorSub">Élève en 2ème Bac Sciences et Technologies Mécaniques (2STM) · Maroc</p>
             </div>
           </div>
-          <p style="font-size:0.9rem; margin-bottom:0.85rem;" data-i18n="aboutMission1">
-            <strong>Pico SI</strong> est une plateforme éducative gratuite et sans publicité, créée dans le cadre du partage du savoir pour aider les élèves des filières techniques et scientifiques marocaines (TCT, 1STE, 1STM, 2STE, 2STM, 2SMB).
-          </p>
-          <p style="font-size:0.9rem; color:var(--text-muted);" data-i18n="aboutMission2">
-            L'objectif est de regrouper des cours clairs, les annales du Baccalauréat, des outils de calcul et l'assistant intelligent <strong>anas-bot</strong> dédié uniquement aux Sciences de l'Ingénieur.
-          </p>
+          <p style="font-size:0.9rem; margin-bottom:0.85rem;" data-i18n="aboutMission1"><strong>Pico SI</strong> est une plateforme éducative gratuite et sans publicité, créée dans le cadre du partage du savoir pour aider les élèves des filières techniques et scientifiques marocaines (TCT, 1STE, 1STM, 2STE, 2STM, 2SMB).</p>
+          <p style="font-size:0.9rem; color:var(--text-muted);" data-i18n="aboutMission2">L'objectif est de regrouper des cours clairs, les annales du Baccalauréat, des outils de calcul et l'assistant intelligent <strong>anas-bot</strong> dédié uniquement aux Sciences de l'Ingénieur.</p>
         </div>
-
         <div class="tool-box">
           <h3 data-i18n="aboutContactTitle">Contact &amp; Réseaux Sociaux</h3>
           <p class="tool-sub" data-i18n="aboutContactSub">Pour proposer une amélioration ou collaborer sur du contenu :</p>
           <div class="social-list">
-            <a href="mailto:anasouaddaf@gmail.com" class="social-item">
-              <span>Email</span>
-              <span class="mono" style="color:var(--accent-text);">anasouaddaf@gmail.com</span>
-            </a>
-            <a href="https://instagram.com/pico.epico" target="_blank" rel="noopener" class="social-item">
-              <span>Instagram</span>
-              <span class="mono" style="color:var(--accent-text);">@pico.epico</span>
-            </a>
-            <a href="https://t.me/pico_epico" target="_blank" rel="noopener" class="social-item">
-              <span>Telegram</span>
-              <span class="mono" style="color:var(--accent-text);">t.me/pico_epico</span>
-            </a>
-            <a href="https://github.com/picoepico/Pico-SI" target="_blank" rel="noopener" class="social-item">
-              <span>GitHub</span>
-              <span class="mono" style="color:var(--accent-text);">picoepico/Pico-SI</span>
-            </a>
+            <a href="mailto:anasouaddaf@gmail.com" class="social-item"><span>Email</span><span class="mono" style="color:var(--accent-text);">anasouaddaf@gmail.com</span></a>
+            <a href="https://instagram.com/pico.epico" target="_blank" rel="noopener" class="social-item"><span>Instagram</span><span class="mono" style="color:var(--accent-text);">@pico.epico</span></a>
+            <a href="https://t.me/pico_epico" target="_blank" rel="noopener" class="social-item"><span>Telegram</span><span class="mono" style="color:var(--accent-text);">t.me/pico_epico</span></a>
+            <a href="https://github.com/picoepico/Pico-SI" target="_blank" rel="noopener" class="social-item"><span>GitHub</span><span class="mono" style="color:var(--accent-text);">picoepico/Pico-SI</span></a>
           </div>
         </div>
       </div>
     </section>
   </main>
 
-  <button class="bot-fab" onclick="toggleBot()">
-    <span class="bot-dot"></span>
-    <span class="mono">anas-bot</span>
-  </button>
+  <button class="bot-fab" onclick="toggleBot()"><span class="bot-dot"></span><span class="mono">anas-bot</span></button>
 
   <aside class="bot-drawer" id="bot-drawer" aria-label="anas-bot">
     <div class="bot-head">
-      <div style="display:flex; align-items:center; gap:0.45rem;">
-        <span class="bot-dot"></span>
-        <strong class="mono">anas-bot</strong>
-        <span class="module-code">SI Only</span>
-      </div>
+      <div style="display:flex; align-items:center; gap:0.45rem;"><span class="bot-dot"></span><strong class="mono">anas-bot</strong><span class="module-code">SI Only</span></div>
       <div style="display:flex; gap:0.35rem;">
+        <button class="btn-sm" onclick="clearBotChat()" title="Nouvelle discussion">🗑</button>
         <button class="btn-sm" id="bot-expand-btn" onclick="toggleBotExpand()" title="Agrandir / Réduire">⤢</button>
         <button class="btn-sm" onclick="toggleBot()">✕</button>
       </div>
     </div>
-    <div class="bot-context">
-      <span id="bot-context-label">Contexte: 2STM · Général</span>
-      <span>SI Guardrail</span>
-    </div>
+    <div class="bot-context"><span id="bot-context-label">Contexte: 2STM · Général</span><span>SI Guardrail</span></div>
     <div class="bot-messages" id="bot-messages"></div>
     <div class="bot-quick">
       <button onclick="sendQuick('Explique la formule du rapport d\'engrenage')">Rapport engrenage</button>
       <button onclick="sendQuick('Condition de résistance en RdM ?')">Condition RdM</button>
       <button onclick="sendQuick('Règles d\'évolution du GRAFCET ?')">GRAFCET</button>
     </div>
+    <div id="bot-img-preview" class="bot-img-preview hidden">
+      <div style="display:flex; align-items:center; gap:0.5rem;">
+        <img id="bot-img-thumb" alt="Aperçu" />
+        <span class="mono" style="font-size:0.75rem; color:var(--text-muted);">Image prête</span>
+      </div>
+      <button type="button" class="btn-sm" onclick="clearBotImage()">✕</button>
+    </div>
     <form class="bot-input-row" onsubmit="sendBotMsg(event)">
+      <input type="file" id="bot-img-input" accept="image/*" hidden onchange="handleBotImage(event)" />
+      <button type="button" class="btn-sm" onclick="document.getElementById('bot-img-input').click()" title="Envoyer une photo">📷</button>
       <input type="text" id="bot-input" placeholder="Pose une question SI..." autocomplete="off" />
       <button type="submit" class="btn-primary btn-sm" id="bot-send-btn">➤</button>
     </form>
@@ -373,10 +296,7 @@ const picoPayload = JSON.stringify({ initialLessons, initialBacs }).replace(/</g
 
   <div class="modal-backdrop" id="modal-backdrop" onclick="if(event.target===this) closeModal()">
     <div class="modal">
-      <div class="modal-head">
-        <strong id="modal-title">Document</strong>
-        <button class="btn-sm" onclick="closeModal()">✕</button>
-      </div>
+      <div class="modal-head"><strong id="modal-title">Document</strong><button class="btn-sm" onclick="closeModal()">✕</button></div>
       <div class="modal-body" id="modal-body"></div>
     </div>
   </div>
@@ -386,5 +306,7 @@ const picoPayload = JSON.stringify({ initialLessons, initialBacs }).replace(/</g
   <script src="/qcms.js" defer></script>
   <script src="/formulas.js" defer></script>
   <script src="/app.js" defer></script>
+  <script src="/bot.js" defer></script>
 </body>
 </html>
+<!-- END_INDEX -->
