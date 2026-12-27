@@ -11,7 +11,10 @@ const initialLessons = lessonEntries
 
 const initialBacs = bacEntries
   .map((entry) => ({ id: entry.id, ...entry.data }))
-  .sort((a, b) => b.year - a.year);
+  .sort((a, b) => {
+    if (b.year !== a.year) return b.year - a.year;
+    return a.session === b.session ? 0 : a.session === 'Normale' ? -1 : 1;
+  });
 
 const picoPayload = JSON.stringify({ initialLessons, initialBacs }).replace(/</g, '\\u003c');
 ---
@@ -22,6 +25,7 @@ const picoPayload = JSON.stringify({ initialLessons, initialBacs }).replace(/</g
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pico SI — Sciences de l'Ingénieur (Maroc)</title>
   <meta name="description" content="Pico SI : Plateforme gratuite dédiée aux Sciences de l'Ingénieur au Maroc (TCT, 1STE, 1STM, 2STE, 2STM, 2SMB)." />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -103,13 +107,21 @@ const picoPayload = JSON.stringify({ initialLessons, initialBacs }).replace(/</g
     <section id="tab-bac" class="hidden">
       <div class="workspace-top">
         <div class="filiere-pills" id="bac-filiere-pills"></div>
+        <div class="progress-box">
+          <div class="progress-meta">
+            <span data-i18n="progressLabel">Progression</span>
+            <span class="mono" id="bac-progress-text">0 / 0 (0%)</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="bac-progress-fill"></div></div>
+        </div>
       </div>
 
       <div class="search-panel">
         <div class="search-row">
-          <input type="search" id="bac-search-input" class="search-input" oninput="renderBacs()" placeholder="Rechercher par année ou système (ex: 2024, 2018, RdM)..." />
+          <input type="search" id="bac-search-input" class="search-input" oninput="renderBacs()" placeholder="Rechercher par année ou système (ex: 2014, 2010, Frein)..." />
           <button class="btn-sm" onclick="clearBacFilters()" data-i18n="btnReset">Réinitialiser</button>
         </div>
+        <div class="filter-pills" id="bac-session-pills"></div>
         <div class="tag-row" id="bac-tag-row"></div>
       </div>
 
@@ -117,7 +129,7 @@ const picoPayload = JSON.stringify({ initialLessons, initialBacs }).replace(/</g
 
       <div id="bac-container">
         <div class="section-head" style="margin-top:0.5rem;">
-          <h2 data-i18n="secBac">Examens Nationaux (BAC) — Filtrables par notion</h2>
+          <h2 data-i18n="secBac">Examens Nationaux (BAC)</h2>
           <span class="count-badge" id="bac-count">0</span>
         </div>
         <div class="bac-list" id="bac-list"></div>
@@ -125,9 +137,12 @@ const picoPayload = JSON.stringify({ initialLessons, initialBacs }).replace(/</g
     </section>
 
     <section id="tab-qcm" class="hidden">
-      <div class="section-head" style="margin-top:0;">
-        <h2 data-i18n="qcmTitle">Auto-évaluation rapide — 2STM</h2>
-        <span class="mono count-badge" id="qcm-score">Score: 0 / 3</span>
+      <div class="workspace-top">
+        <div class="filiere-pills" id="qcm-filiere-pills"></div>
+      </div>
+      <div class="section-head" style="margin-top:0.4rem;">
+        <h2 data-i18n="qcmTitle">Auto-évaluation rapide</h2>
+        <span class="mono count-badge" id="qcm-score">Score: 0 / 0</span>
       </div>
       <div id="qcm-container"></div>
     </section>
@@ -150,7 +165,7 @@ const picoPayload = JSON.stringify({ initialLessons, initialBacs }).replace(/</g
         </div>
 
         <div class="tool-box">
-          <h3 data-i18n="toolRdmTitle">RdM — Condition de résistance (Traction)</h3>
+          <h3 data-i18n="toolRdmTitle">RdM — Traction / Compression</h3>
           <p class="tool-sub" data-i18n="toolRdmSub">Vérification de σ = N / S ≤ Rpe</p>
           <div class="form-grid">
             <div class="field"><label>Effort N (N)</label><input class="mono" type="number" id="r-f" value="12000" oninput="calcRdm()" /></div>
@@ -158,6 +173,29 @@ const picoPayload = JSON.stringify({ initialLessons, initialBacs }).replace(/</g
             <div class="field"><label>Rpe (MPa)</label><input class="mono" type="number" id="r-rpe" value="160" oninput="calcRdm()" /></div>
           </div>
           <div class="result-panel" id="rdm-result"></div>
+        </div>
+
+        <div class="tool-box">
+          <h3 data-i18n="toolTorTitle">RdM — Torsion simple (Arbre plein)</h3>
+          <p class="tool-sub" data-i18n="toolTorSub">Calcul de I₀ = π·d⁴/32 et τmax = Mt / (I₀/v)</p>
+          <div class="form-grid">
+            <div class="field"><label>Diamètre d (mm)</label><input class="mono" type="number" id="t-d" value="20" oninput="calcTorsion()" /></div>
+            <div class="field"><label>Couple Mt (N·m)</label><input class="mono" type="number" id="t-mt" value="80" oninput="calcTorsion()" /></div>
+            <div class="field"><label>Rpg (MPa)</label><input class="mono" type="number" id="t-rpg" value="80" oninput="calcTorsion()" /></div>
+          </div>
+          <div class="result-panel" id="tor-result"></div>
+        </div>
+
+        <div class="tool-box">
+          <h3 data-i18n="toolElecTitle">Moteur Triphasé (STE / TCT)</h3>
+          <p class="tool-sub" data-i18n="toolElecSub">Vitesse de synchronisme ns, glissement g et puissance P</p>
+          <div class="form-grid">
+            <div class="field"><label>f (Hz) &amp; p (paires)</label><div style="display:flex;gap:0.35rem;"><input class="mono" type="number" id="m-f" value="50" oninput="calcMotor()" /><input class="mono" type="number" id="m-p" value="2" oninput="calcMotor()" /></div></div>
+            <div class="field"><label>N rotor (tr/min)</label><input class="mono" type="number" id="m-n" value="1440" oninput="calcMotor()" /></div>
+            <div class="field"><label>U (V) &amp; I (A)</label><div style="display:flex;gap:0.35rem;"><input class="mono" type="number" id="m-u" value="400" oninput="calcMotor()" /><input class="mono" type="number" id="m-i" value="8" oninput="calcMotor()" /></div></div>
+            <div class="field"><label>cos(φ)</label><input class="mono" type="number" step="0.01" id="m-cos" value="0.85" oninput="calcMotor()" /></div>
+          </div>
+          <div class="result-panel" id="motor-result"></div>
         </div>
 
         <div class="tool-box">
@@ -244,7 +282,7 @@ const picoPayload = JSON.stringify({ initialLessons, initialBacs }).replace(/</g
             <strong>Pico SI</strong> est une plateforme éducative gratuite et sans publicité, créée dans le cadre du partage du savoir pour aider les élèves des filières techniques et scientifiques marocaines (TCT, 1STE, 1STM, 2STE, 2STM, 2SMB).
           </p>
           <p style="font-size:0.9rem; color:var(--text-muted);" data-i18n="aboutMission2">
-            L'objectif est de regrouper des cours clairs, les annales du Baccalauréat classées par notions, des outils de calcul et l'assistant intelligent <strong>anas-bot</strong> dédié uniquement aux Sciences de l'Ingénieur.
+            L'objectif est de regrouper des cours clairs, les annales du Baccalauréat, des outils de calcul et l'assistant intelligent <strong>anas-bot</strong> dédié uniquement aux Sciences de l'Ingénieur.
           </p>
         </div>
 
@@ -319,6 +357,7 @@ const picoPayload = JSON.stringify({ initialLessons, initialBacs }).replace(/</g
 
   <script id="pico-data" type="application/json" is:inline set:html={picoPayload}></script>
   <script src="/i18n.js" defer></script>
+  <script src="/qcms.js" defer></script>
   <script src="/app.js" defer></script>
 </body>
 </html>
