@@ -171,25 +171,21 @@ function renderBacs() {
   const fBacs = BACS.filter(b => normBac(b.filiere) === currentBacFiliere);
   const notice = document.getElementById("bac-notice");
   const cont = document.getElementById("bac-container");
+  const tagRow = document.getElementById("bac-tag-row");
+  if (tagRow) tagRow.style.display = "none";
 
   if (fBacs.length === 0) {
     notice.innerHTML = t.emptyBac || t.emptyFiliere;
     notice.classList.remove("hidden");
     cont.classList.add("hidden");
-    document.getElementById("bac-tag-row").innerHTML = "";
     return;
   }
   notice.classList.add("hidden");
   cont.classList.remove("hidden");
 
-  const allTags = [...new Set(fBacs.flatMap(b => b.tags || []))];
-  document.getElementById("bac-tag-row").innerHTML =
-    `<span class="tag-chip ${activeBacTag === null ? "active" : ""}" onclick="setBacTag(null)">${t.allTags}</span>` +
-    allTags.map(tag => `<span class="tag-chip ${activeBacTag === tag ? "active" : ""}" onclick="setBacTag('${tag}')">#${tag}</span>`).join("");
-
   const filtered = fBacs.filter(b => {
     const text = `${b.year} ${b.session} ${b.title_fr} ${b.title_ar} ${b.system} ${(b.tags || []).join(" ")}`.toLowerCase();
-    return (!q || text.includes(q)) && (!activeBacTag || (b.tags || []).includes(activeBacTag));
+    return !q || text.includes(q);
   });
 
   document.getElementById("bac-count").textContent = filtered.length;
@@ -201,7 +197,6 @@ function renderBacs() {
           <h4>${title}</h4>
           <div class="bac-meta">
             <span style="font-size:0.82rem; color:var(--text-muted);">${b.system}</span>
-            ${(b.tags || []).map(tg => `<span class="mini-tag" onclick="setBacTag('${tg}')">#${tg}</span>`).join("")}
           </div>
         </div>
         <div class="bac-files">
