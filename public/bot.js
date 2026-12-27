@@ -28,11 +28,30 @@ function toggleBot(forceOpen) {
 }
 
 function clearBotChat() {
+  const box = document.getElementById('bot-messages');
+  const bar = document.getElementById('bot-confirm');
+  if (!bar) return;
+  if (!botHistory.length && (!box || box.children.length <= 1)) return;
+  const lang = document.documentElement.lang || 'fr';
+  const txt = lang === 'ar' ? 'مسح هذه المحادثة؟' : lang === 'en' ? 'Clear this chat?' : 'Effacer cette discussion ?';
+  const yes = lang === 'ar' ? 'نعم' : lang === 'en' ? 'Clear' : 'Oui';
+  const no = lang === 'ar' ? 'إلغاء' : lang === 'en' ? 'Cancel' : 'Annuler';
+  bar.innerHTML = `<span>${txt}</span><div style="display:flex;gap:0.35rem;"><button type="button" class="btn-sm btn-danger" onclick="confirmClearBotChat()">${yes}</button><button type="button" class="btn-sm" onclick="cancelClearBotChat()">${no}</button></div>`;
+  bar.classList.remove('hidden');
+}
+
+function confirmClearBotChat() {
   botHistory = [];
   clearBotImage();
+  cancelClearBotChat();
   const box = document.getElementById('bot-messages');
   if (box) box.innerHTML = '';
   toggleBot(true);
+}
+
+function cancelClearBotChat() {
+  const bar = document.getElementById('bot-confirm');
+  if (bar) bar.classList.add('hidden');
 }
 
 function askBotForLesson(id) {
