@@ -201,4 +201,6 @@ main { max-width: 1500px; margin: 0 auto; padding: 1.25rem 1.25rem 5rem; }
 .bot-img-preview { padding: 0.4rem 0.75rem; border-top: 1px solid var(--border); background: var(--surface-alt); display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
 .bot-img-preview img { height: 44px; border-radius: 4px; border: 1px solid var(--border); object-fit: cover; }
 .bot-msg-img { max-width: 100%; max-height: 180px; border-radius: 6px; margin-bottom: 0.4rem; display: block; border: 1px solid rgba(255,255,255,0.2); }
+.bot-confirm { padding: 0.5rem 0.9rem; background: var(--danger-soft); border-bottom: 1px solid var(--danger); font-size: 0.8rem; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
 /* END_STYLES */
