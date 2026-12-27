@@ -5,7 +5,7 @@ import { z } from 'astro/zod';
 const lessons = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/lessons' }),
   schema: z.object({
-    filiere: z.enum(['STM', 'STE', 'SMB', '2STM', '2STE', '2SMB']),
+    filiere: z.enum(['2STM', '2STE', '2SMB', '1STM', '1STE', 'TCT']),
     code: z.string(),
     title_fr: z.string(),
     title_ar: z.string(),
@@ -23,7 +23,7 @@ const lessons = defineCollection({
 const bacs = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/bacs' }),
   schema: z.object({
-    filiere: z.enum(['2STM', '2STE', '2SMB', '1STM', '1STE', 'TCT']),
+    filiere: z.enum(['STM', 'STE', 'SMB', '2STM', '2STE', '2SMB']),
     year: z.number(),
     session: z.enum(['Normale', 'Rattrapage']),
     title_fr: z.string(),
