@@ -22,7 +22,16 @@ Plateforme éducative marocaine **gratuite et sans publicité** dédiée aux **S
 - **Contribuer :** Formulaire sécurisé par Cloudflare Turnstile envoyant les propositions de cours ou corrigés directement vers GitHub Issues pour validation.
 
 ---
+Contribuer
+Les élèves et enseignants peuvent proposer des résumés, des corrigés ou signaler une erreur directement depuis l'onglet Contribuer du site (aucun compte GitHub requis), ou en ouvrant une Issue sur ce dépôt.
 
+---
+Contact
+Email : anasouaddaf@gmail.com
+Instagram : @pico.epico
+Telegram : t.me/pico_epico
+
+---
 ## Stack technique (100% gratuit & sans serveur lourd)
 
 - **Framework :** [Astro](https://astro.build/) (Static-first + API routes)
