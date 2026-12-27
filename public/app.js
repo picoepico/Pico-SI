@@ -4,6 +4,7 @@ const LESSONS = parsedData.initialLessons || [];
 const BACS = parsedData.initialBacs || [];
 const I18N = window.PICO_I18N || {};
 const QCMS = window.PICO_QCMS || [];
+const FORMULAS = window.PICO_FORMULAS || [];
 
 const FILIERES = ["2STM", "2STE", "2SMB", "1STM", "1STE", "TCT"];
 const BAC_FILIERES = ["STM", "STE", "SMB"];
@@ -11,6 +12,7 @@ let currentFiliere = "2STM";
 let currentBacFiliere = "STM";
 let currentBacSession = "all";
 let currentQcmTrack = "all";
+let currentFormulaCat = "all";
 let currentLang = localStorage.getItem("pico_si_lang") || "fr";
 let activeTag = null;
 let completedIds = JSON.parse(localStorage.getItem("pico_si_done") || "[]");
@@ -46,15 +48,18 @@ function setLang(lang) {
   if (t) {
     const s1 = document.getElementById("search-input");
     const s2 = document.getElementById("bac-search-input");
+    const s3 = document.getElementById("formula-search-input");
     const bi = document.getElementById("bot-input");
     if (s1 && t.searchLessonsPh) s1.placeholder = t.searchLessonsPh;
     if (s2 && t.searchBacPh) s2.placeholder = t.searchBacPh;
+    if (s3 && t.searchFormulasPh) s3.placeholder = t.searchFormulasPh;
     if (bi && t.botInputPh) bi.placeholder = t.botInputPh;
   }
   renderFilierePills();
   renderCourses();
   renderBacs();
   renderQcm();
+  renderFormulas();
 }
 
 function applyTheme(theme) {
@@ -70,7 +75,7 @@ function toggleTheme() {
 }
 
 function switchTab(tab) {
-  ["courses", "bac", "qcm", "tools", "contribute", "about"].forEach(t => {
+  ["courses", "bac", "qcm", "tools", "formulaire", "contribute", "about"].forEach(t => {
     document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
   });
   document.querySelectorAll(".nav-tab[data-tab]").forEach(btn => btn.classList.toggle("active", btn.getAttribute("data-tab") === tab));
@@ -83,10 +88,7 @@ async function initTurnstile() {
     const res = await fetch('/api/config');
     const data = await res.json();
     if (data.turnstileSiteKey && window.turnstile) {
-      window.turnstile.render('#turnstile-box', {
-        sitekey: data.turnstileSiteKey,
-        callback: (t) => { turnstileToken = t; },
-      });
+      window.turnstile.render('#turnstile-box', { sitekey: data.turnstileSiteKey, callback: (t) => { turnstileToken = t; } });
     }
   } catch {}
 }
@@ -107,30 +109,33 @@ function renderFilierePills() {
   document.getElementById("qcm-filiere-pills").innerHTML =
     `<button class="filiere-btn ${currentQcmTrack === "all" ? "active" : ""}" onclick="selectQcmTrack('all')">${t.qcmAllTracks || "Toutes"}</button>` +
     FILIERES.map(f => `<button class="filiere-btn ${f === currentQcmTrack ? "active" : ""}" onclick="selectQcmTrack('${f}')">${f}</button>`).join("");
+  document.getElementById("formula-cat-pills").innerHTML = [
+    { id: "all", label: t.fCatAll || "Toutes" },
+    { id: "gears", label: t.fCatGears || "Engrenages" },
+    { id: "dyn", label: t.fCatDyn || "Dynamique" },
+    { id: "rdm", label: t.fCatRdm || "RdM" },
+    { id: "elec", label: t.fCatElec || "Électricité" },
+    { id: "info", label: t.fCatInfo || "Info & Logique" }
+  ].map(c => `<button class="tag-chip ${c.id === currentFormulaCat ? "active" : ""}" onclick="selectFormulaCat('${c.id}')">${c.label}</button>`).join("");
 }
 
 function selectFiliere(f) {
-  currentFiliere = f;
-  activeTag = null;
-  botContext = `${f} · Général`;
+  currentFiliere = f; activeTag = null; botContext = `${f} · Général`;
   document.getElementById("bot-context-label").textContent = `Contexte: ${botContext}`;
-  renderFilierePills();
-  renderCourses();
+  renderFilierePills(); renderCourses();
 }
-
 function selectBacFiliere(f) {
-  currentBacFiliere = f;
-  botContext = `BAC ${f}`;
+  currentBacFiliere = f; botContext = `BAC ${f}`;
   document.getElementById("bot-context-label").textContent = `Contexte: ${botContext}`;
-  renderFilierePills();
-  renderBacs();
+  renderFilierePills(); renderBacs();
 }
-
 function setBacSession(s) { currentBacSession = s; renderFilierePills(); renderBacs(); }
 function selectQcmTrack(tr) { currentQcmTrack = tr; renderFilierePills(); renderQcm(); }
+function selectFormulaCat(cat) { currentFormulaCat = cat; renderFilierePills(); renderFormulas(); }
 function setTag(tag) { activeTag = (activeTag === tag) ? null : tag; renderCourses(); }
 function clearFilters() { activeTag = null; document.getElementById("search-input").value = ""; renderCourses(); }
 function clearBacFilters() { currentBacSession = "all"; document.getElementById("bac-search-input").value = ""; renderFilierePills(); renderBacs(); }
+function clearFormulaFilter() { currentFormulaCat = "all"; document.getElementById("formula-search-input").value = ""; renderFilierePills(); renderFormulas(); }
 
 function renderCourses() {
   const q = document.getElementById("search-input").value.trim().toLowerCase();
@@ -140,15 +145,10 @@ function renderCourses() {
   const cont = document.getElementById("courses-container");
 
   if (fLessons.length === 0) {
-    notice.innerHTML = t.emptyFiliere;
-    notice.classList.remove("hidden");
-    cont.classList.add("hidden");
-    updateBar("progress-text", "progress-fill", 0, 0);
-    document.getElementById("tag-row").innerHTML = "";
-    return;
+    notice.innerHTML = t.emptyFiliere; notice.classList.remove("hidden"); cont.classList.add("hidden");
+    updateBar("progress-text", "progress-fill", 0, 0); document.getElementById("tag-row").innerHTML = ""; return;
   }
-  notice.classList.add("hidden");
-  cont.classList.remove("hidden");
+  notice.classList.add("hidden"); cont.classList.remove("hidden");
 
   const allTags = [...new Set(fLessons.flatMap(l => l.tags || []))];
   document.getElementById("tag-row").innerHTML =
@@ -168,12 +168,8 @@ function renderCourses() {
     return `
       <article class="card ${isDone ? "done" : ""}">
         <div>
-          <div class="card-top">
-            <span class="module-code">${l.code}</span>
-            <label class="check-done"><input type="checkbox" ${isDone ? "checked" : ""} onchange="toggleDone('${l.id}')"><span>${t.doneLabel}</span></label>
-          </div>
-          <h3>${title}</h3>
-          <p class="card-desc">${desc}</p>
+          <div class="card-top"><span class="module-code">${l.code}</span><label class="check-done"><input type="checkbox" ${isDone ? "checked" : ""} onchange="toggleDone('${l.id}')"><span>${t.doneLabel}</span></label></div>
+          <h3>${title}</h3><p class="card-desc">${desc}</p>
         </div>
         <div>
           <div class="card-tags" style="margin-bottom:0.65rem;">${(l.tags || []).map(tg => `<span class="mini-tag" onclick="setTag('${tg}')">#${tg}</span>`).join("")}</div>
@@ -188,8 +184,7 @@ function renderCourses() {
       </article>`;
   }).join("");
 
-  const doneCount = fLessons.filter(l => completedIds.includes(l.id)).length;
-  updateBar("progress-text", "progress-fill", doneCount, fLessons.length);
+  updateBar("progress-text", "progress-fill", fLessons.filter(l => completedIds.includes(l.id)).length, fLessons.length);
 }
 
 function renderBacs() {
@@ -202,23 +197,17 @@ function renderBacs() {
   const tagRow = document.getElementById("bac-tag-row");
   if (tagRow) tagRow.style.display = "none";
 
-  const doneBac = fBacs.filter(b => completedBacIds.includes(b.id)).length;
-  updateBar("bac-progress-text", "bac-progress-fill", doneBac, fBacs.length);
+  updateBar("bac-progress-text", "bac-progress-fill", fBacs.filter(b => completedBacIds.includes(b.id)).length, fBacs.length);
 
   const filtered = fBacs.filter(b => {
     const text = `${b.year} ${b.session} ${b.title_fr} ${b.title_ar} ${b.system}`.toLowerCase();
-    const matchSession = currentBacSession === "all" || b.session === currentBacSession;
-    return (!q || text.includes(q)) && matchSession;
+    return (!q || text.includes(q)) && (currentBacSession === "all" || b.session === currentBacSession);
   });
 
   if (filtered.length === 0) {
-    notice.innerHTML = t.emptyBac || t.emptyFiliere;
-    notice.classList.remove("hidden");
-    cont.classList.add("hidden");
-    return;
+    notice.innerHTML = t.emptyBac || t.emptyFiliere; notice.classList.remove("hidden"); cont.classList.add("hidden"); return;
   }
-  notice.classList.add("hidden");
-  cont.classList.remove("hidden");
+  notice.classList.add("hidden"); cont.classList.remove("hidden");
 
   document.getElementById("bac-count").textContent = filtered.length;
   document.getElementById("bac-list").innerHTML = filtered.map(b => {
@@ -246,6 +235,32 @@ function renderBacs() {
   }).join("");
 }
 
+function renderFormulas() {
+  const qEl = document.getElementById("formula-search-input");
+  const q = qEl ? qEl.value.trim().toLowerCase() : "";
+  const cards = FORMULAS.filter(sec => currentFormulaCat === "all" || sec.cat === currentFormulaCat).map(sec => {
+    const items = sec.items.filter(it => {
+      if (!q) return true;
+      return `${it.label.fr} ${it.label.ar} ${it.label.en} ${it.eq} ${it.note}`.toLowerCase().includes(q);
+    });
+    if (!items.length) return "";
+    const title = sec.title[currentLang] || sec.title.fr;
+    return `
+      <div class="tool-box">
+        <div class="formula-card-title">${title}</div>
+        ${items.map(it => `
+          <div class="formula-row">
+            <div>
+              <div>${it.label[currentLang] || it.label.fr}</div>
+              ${it.note ? `<div class="formula-note">${it.note}</div>` : ''}
+            </div>
+            <span class="formula-eq">${it.eq}</span>
+          </div>`).join("")}
+      </div>`;
+  }).filter(Boolean);
+  document.getElementById("formula-grid").innerHTML = cards.length ? cards.join("") : `<div class="empty-state">Aucune formule trouvée.</div>`;
+}
+
 function updateBar(textId, fillId, done, total) {
   const pct = total ? Math.round((done / total) * 100) : 0;
   document.getElementById(textId).textContent = `${done} / ${total} (${pct}%)`;
@@ -267,74 +282,42 @@ function renderQcm() {
         <div class="qcm-options">
           ${item.opts.map((opt, oi) => {
             let cls = "qcm-opt";
-            if (showExp) {
-              if (oi === item.ans) cls += " correct";
-              else if (oi === picked) cls += " wrong";
-            }
+            if (showExp) { if (oi === item.ans) cls += " correct"; else if (oi === picked) cls += " wrong"; }
             return `<button class="${cls}" onclick="answerQcm('${item.id}', ${oi})">${opt}</button>`;
           }).join("")}
         </div>
         <div class="qcm-explain" style="display:${showExp ? "block" : "none"};">${item.explain[currentLang] || item.explain.fr}</div>
       </div>`;
   }).join("");
-  const score = list.filter(x => qcmAnswered[x.id] === x.ans).length;
-  document.getElementById("qcm-score").textContent = `Score: ${score} / ${list.length}`;
+  document.getElementById("qcm-score").textContent = `Score: ${list.filter(x => qcmAnswered[x.id] === x.ans).length} / ${list.length}`;
 }
 function answerQcm(id, oi) { qcmAnswered[id] = oi; renderQcm(); }
 
 function calcGear() {
-  const z1 = parseFloat(document.getElementById("g-z1").value) || 1;
-  const z2 = parseFloat(document.getElementById("g-z2").value) || 1;
-  const n1 = parseFloat(document.getElementById("g-n1").value) || 0;
-  const c1 = parseFloat(document.getElementById("g-c1").value) || 0;
-  const eta = 0.95, r = z1 / z2, n2 = n1 * r, w1 = (2 * Math.PI * n1) / 60, p1 = c1 * w1, p2 = p1 * eta, c2 = r > 0 ? (c1 / r) * eta : 0;
+  const z1 = parseFloat(document.getElementById("g-z1").value) || 1, z2 = parseFloat(document.getElementById("g-z2").value) || 1;
+  const n1 = parseFloat(document.getElementById("g-n1").value) || 0, c1 = parseFloat(document.getElementById("g-c1").value) || 0;
+  const eta = 0.95, r = z1 / z2, n2 = n1 * r, p1 = c1 * (2 * Math.PI * n1) / 60, p2 = p1 * eta, c2 = r > 0 ? (c1 / r) * eta : 0;
   document.getElementById("gear-result").innerHTML = `r = Z₁/Z₂ = ${r.toFixed(4)}<br>N₂ = ${n2.toFixed(1)} tr/min<br>P₁ = ${p1.toFixed(1)} W | P₂ = ${p2.toFixed(1)} W<br>C₂ = ${c2.toFixed(2)} N·m`;
 }
 function calcRdm() {
-  const f = parseFloat(document.getElementById("r-f").value) || 0;
-  const s = parseFloat(document.getElementById("r-s").value) || 1;
-  const rpe = parseFloat(document.getElementById("r-rpe").value) || 0;
+  const f = parseFloat(document.getElementById("r-f").value) || 0, s = parseFloat(document.getElementById("r-s").value) || 1, rpe = parseFloat(document.getElementById("r-rpe").value) || 0;
   const sigma = f / s, ok = sigma <= rpe;
   document.getElementById("rdm-result").innerHTML = `σ = N / S = ${sigma.toFixed(2)} MPa<br><span class="${ok ? "status-ok" : "status-bad"}">${ok ? `✓ Vérifiée (≤ ${rpe} MPa)` : `✗ Non vérifiée (> ${rpe} MPa)`}</span>`;
 }
 function calcTorsion() {
-  const d = parseFloat(document.getElementById("t-d").value) || 1;
-  const mt = parseFloat(document.getElementById("t-mt").value) || 0;
-  const rpg = parseFloat(document.getElementById("t-rpg").value) || 0;
-  const i0 = (Math.PI * Math.pow(d, 4)) / 32;
-  const tau = (mt * 1000) / (i0 / (d / 2));
-  const ok = tau <= rpg;
+  const d = parseFloat(document.getElementById("t-d").value) || 1, mt = parseFloat(document.getElementById("t-mt").value) || 0, rpg = parseFloat(document.getElementById("t-rpg").value) || 0;
+  const i0 = (Math.PI * Math.pow(d, 4)) / 32, tau = (mt * 1000) / (i0 / (d / 2)), ok = tau <= rpg;
   document.getElementById("tor-result").innerHTML = `I₀ = ${i0.toFixed(0)} mm⁴ | τmax = ${tau.toFixed(2)} MPa<br><span class="${ok ? "status-ok" : "status-bad"}">${ok ? `✓ Vérifiée (≤ ${rpg} MPa)` : `✗ Non vérifiée (> ${rpg} MPa)`}</span>`;
 }
 function calcMotor() {
-  const f = parseFloat(document.getElementById("m-f").value) || 50;
-  const p = parseFloat(document.getElementById("m-p").value) || 1;
-  const n = parseFloat(document.getElementById("m-n").value) || 0;
-  const u = parseFloat(document.getElementById("m-u").value) || 0;
-  const i = parseFloat(document.getElementById("m-i").value) || 0;
-  const c = parseFloat(document.getElementById("m-cos").value) || 0;
-  const ns = (60 * f) / p;
-  const g = ns > 0 ? ((ns - n) / ns) * 100 : 0;
-  const pw = Math.sqrt(3) * u * i * c;
+  const f = parseFloat(document.getElementById("m-f").value) || 50, p = parseFloat(document.getElementById("m-p").value) || 1, n = parseFloat(document.getElementById("m-n").value) || 0;
+  const u = parseFloat(document.getElementById("m-u").value) || 0, i = parseFloat(document.getElementById("m-i").value) || 0, c = parseFloat(document.getElementById("m-cos").value) || 0;
+  const ns = (60 * f) / p, g = ns > 0 ? ((ns - n) / ns) * 100 : 0, pw = Math.sqrt(3) * u * i * c;
   document.getElementById("motor-result").innerHTML = `ns = ${ns.toFixed(0)} tr/min | g = ${g.toFixed(2)} %<br>P = ${pw.toFixed(0)} W (${(pw / 1000).toFixed(2)} kW)`;
 }
 function calcBin() {
   let dec = Math.min(65535, Math.max(0, parseInt(document.getElementById("b-dec").value, 10) || 0));
   document.getElementById("bin-result").innerHTML = `BIN  : ${dec.toString(2).padStart(8, "0")}<br>HEX  : 0x${dec.toString(16).toUpperCase().padStart(2, "0")}<br>GRAY : ${(dec ^ (dec >> 1)).toString(2).padStart(8, "0")}`;
-}
-
-function openFormulaire() {
-  document.getElementById("modal-title").textContent = (I18N[currentLang]?.btnFormulaire || "Formulaire") + " — SI";
-  document.getElementById("modal-body").innerHTML = `
-    <div class="formula-row"><span>Rapport d'engrenage</span><span class="formula-eq">r = ω₂/ω₁ = N₂/N₁ = ± Z₁/Z₂</span></div>
-    <div class="formula-row"><span>Entraxe (droite)</span><span class="formula-eq">a = m · (Z₁ ± Z₂) / 2</span></div>
-    <div class="formula-row"><span>Puissance mécanique</span><span class="formula-eq">P = C · ω  (ω = π·N / 30)</span></div>
-    <div class="formula-row"><span>RdM : Traction / Compression</span><span class="formula-eq">σ = N / S ≤ Rpe</span></div>
-    <div class="formula-row"><span>RdM : Torsion (arbre plein)</span><span class="formula-eq">τmax = Mt / (I₀/v) ; I₀ = π·d⁴/32</span></div>
-    <div class="formula-row"><span>RdM : Flexion simple</span><span class="formula-eq">σmax = |Mfmax| / (Igz/v) ; Igz = π·d⁴/64</span></div>
-    <div class="formula-row"><span>Dynamique (PFD Rotation)</span><span class="formula-eq">Σ Mext = J · θ''</span></div>
-    <div class="formula-row"><span>Moteur asynchrone 3~</span><span class="formula-eq">ns = 60·f/p ; P = √3·U·I·cos(φ)</span></div>`;
-  document.getElementById("modal-backdrop").classList.add("open");
 }
 
 function toEmbedUrl(raw, mode) {
@@ -346,54 +329,38 @@ function toEmbedUrl(raw, mode) {
   const d = raw.match(/drive\.google\.com\/file\/d\/([^/]+)/);
   return d ? `https://drive.google.com/file/d/${d[1]}/preview` : raw;
 }
-
 function openLessonDoc(id, mode) {
-  const l = LESSONS.find(x => x.id === id);
-  if (!l) return;
+  const l = LESSONS.find(x => x.id === id); if (!l) return;
   const title = currentLang === "ar" ? l.title_ar : (currentLang === "en" && l.title_en ? l.title_en : l.title_fr);
   showDocModal(title, mode === "video" ? (l.video_url || "") : (l.pdf_url || ""), mode);
 }
-
 function openBacDoc(id, field, label) {
-  const b = BACS.find(x => x.id === id);
-  if (!b) return;
+  const b = BACS.find(x => x.id === id); if (!b) return;
   showDocModal(`${label} — ${b.title_fr}`, b[field] || "", "pdf");
 }
-
 function showDocModal(title, rawUrl, mode) {
   document.getElementById("modal-title").innerHTML = title;
   if (!rawUrl) {
     document.getElementById("modal-body").innerHTML = `<div class="empty-state">Document bientôt disponible.</div>`;
   } else {
     const embed = toEmbedUrl(rawUrl, mode);
-    document.getElementById("modal-body").innerHTML = `
-      <div style="margin-bottom:0.75rem; display:flex; justify-content:flex-end;">
-        <a class="btn btn-sm btn-primary" href="${rawUrl}" target="_blank" rel="noopener">Ouvrir / Télécharger ↗</a>
-      </div>
-      <iframe src="${embed}" style="width:100%; height:62vh; border:1px solid var(--border); border-radius:6px;" allowfullscreen></iframe>`;
+    document.getElementById("modal-body").innerHTML = `<div style="margin-bottom:0.75rem; display:flex; justify-content:flex-end;"><a class="btn btn-sm btn-primary" href="${rawUrl}" target="_blank" rel="noopener">Ouvrir / Télécharger ↗</a></div><iframe src="${embed}" style="width:100%; height:62vh; border:1px solid var(--border); border-radius:6px;" allowfullscreen></iframe>`;
   }
   document.getElementById("modal-backdrop").classList.add("open");
 }
-
 function closeModal() { document.getElementById("modal-backdrop").classList.remove("open"); }
 
 async function submitContrib(e) {
   e.preventDefault();
-  const btn = document.getElementById("contrib-submit-btn");
-  const status = document.getElementById("contrib-status");
-  btn.disabled = true;
-  status.innerHTML = "";
+  const btn = document.getElementById("contrib-submit-btn"), status = document.getElementById("contrib-status");
+  btn.disabled = true; status.innerHTML = "";
   try {
     const res = await fetch('/api/contribute', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        name: document.getElementById("c-name").value,
-        filiere: document.getElementById("c-filiere").value,
-        type: document.getElementById("c-type").value,
-        link: document.getElementById("c-link").value,
-        note: document.getElementById("c-note").value,
-        turnstileToken,
+        name: document.getElementById("c-name").value, filiere: document.getElementById("c-filiere").value,
+        type: document.getElementById("c-type").value, link: document.getElementById("c-link").value,
+        note: document.getElementById("c-note").value, turnstileToken,
       }),
     });
     const data = await res.json();
@@ -402,88 +369,53 @@ async function submitContrib(e) {
       document.getElementById("contrib-form").reset();
       if (window.turnstile) window.turnstile.reset();
       turnstileToken = "";
-    } else {
-      status.innerHTML = `<div class="alert alert-err">${data.error || "Erreur lors de l'envoi."}</div>`;
-    }
-  } catch {
-    status.innerHTML = `<div class="alert alert-err">Erreur réseau. Réessaie plus tard.</div>`;
-  } finally {
-    btn.disabled = false;
-  }
+    } else { status.innerHTML = `<div class="alert alert-err">${data.error || "Erreur lors de l'envoi."}</div>`; }
+  } catch { status.innerHTML = `<div class="alert alert-err">Erreur réseau. Réessaie plus tard.</div>`; }
+  finally { btn.disabled = false; }
 }
 
 function toggleBotExpand() {
-  const drawer = document.getElementById("bot-drawer");
-  const btn = document.getElementById("bot-expand-btn");
+  const drawer = document.getElementById("bot-drawer"), btn = document.getElementById("bot-expand-btn");
   const isExp = drawer.classList.toggle("expanded");
   if (btn) btn.textContent = isExp ? "⤡" : "⤢";
 }
-
 function toggleBot(forceOpen) {
   const drawer = document.getElementById("bot-drawer");
-  if (forceOpen === true) drawer.classList.add("open");
-  else drawer.classList.toggle("open");
+  if (forceOpen === true) drawer.classList.add("open"); else drawer.classList.toggle("open");
   if (drawer.classList.contains("open") && document.getElementById("bot-messages").children.length === 0) {
-    const welcome = currentLang === "ar"
+    appendBotMsg("bot", currentLang === "ar"
       ? "مرحباً! أنا anas-bot، مساعدك في علوم المهندس (SI). اطرح سؤالك في الدروس أو امتحانات الباك."
-      : "Bonjour ! Je suis anas-bot, dédié aux Sciences de l'Ingénieur (SI). Pose-moi une question sur tes cours ou examens.";
-    appendBotMsg("bot", welcome);
+      : "Bonjour ! Je suis anas-bot, dédié aux Sciences de l'Ingénieur (SI). Pose-moi une question sur tes cours ou examens.");
   }
 }
-
 function askBotForLesson(id) {
-  const l = LESSONS.find(x => x.id === id);
-  if (!l) return;
+  const l = LESSONS.find(x => x.id === id); if (!l) return;
   botContext = `${l.filiere} · ${l.code}`;
   document.getElementById("bot-context-label").textContent = `Contexte: ${botContext}`;
   toggleBot(true);
   appendBotMsg("bot", `Chapitre sélectionné : ${l.title_fr}. Que veux-tu comprendre ?`);
 }
-
 function appendBotMsg(type, text) {
-  const box = document.getElementById("bot-messages");
-  const div = document.createElement("div");
+  const box = document.getElementById("bot-messages"), div = document.createElement("div");
   div.className = "msg " + (type === "user" ? "msg-user" : type === "blocked" ? "msg-blocked" : "msg-bot");
-  div.textContent = text;
-  box.appendChild(div);
-  box.scrollTop = box.scrollHeight;
-  return div;
+  div.textContent = text; box.appendChild(div); box.scrollTop = box.scrollHeight; return div;
 }
-
 function sendQuick(text) { document.getElementById("bot-input").value = text; sendBotMsg(new Event('submit')); }
-
 async function sendBotMsg(e) {
   e.preventDefault();
-  const input = document.getElementById("bot-input");
-  const btn = document.getElementById("bot-send-btn");
-  const q = input.value.trim();
-  if (!q) return;
-  input.value = "";
-  appendBotMsg("user", q);
-  btn.disabled = true;
+  const input = document.getElementById("bot-input"), btn = document.getElementById("bot-send-btn"), q = input.value.trim();
+  if (!q) return; input.value = ""; appendBotMsg("user", q); btn.disabled = true;
   const loading = appendBotMsg("bot", "...");
   try {
-    const res = await fetch('/api/bot', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ question: q, context: botContext }),
-    });
+    const res = await fetch('/api/bot', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: q, context: botContext }) });
     const data = await res.json();
     loading.className = "msg " + (data.in_si_scope === false ? "msg-blocked" : "msg-bot");
     loading.textContent = data.reply || "Aucune réponse reçue.";
-  } catch {
-    loading.className = "msg msg-blocked";
-    loading.textContent = "Erreur de connexion avec anas-bot.";
-  } finally {
-    btn.disabled = false;
-  }
+  } catch { loading.className = "msg msg-blocked"; loading.textContent = "Erreur de connexion avec anas-bot."; }
+  finally { btn.disabled = false; }
 }
 
 applyTheme(localStorage.getItem("pico_si_theme") || "light");
 setLang(currentLang);
-calcGear();
-calcRdm();
-calcTorsion();
-calcMotor();
-calcBin();
+calcGear(); calcRdm(); calcTorsion(); calcMotor(); calcBin();
 // END_APP
