@@ -1,0 +1,192 @@
+let botHistory = [];
+let pendingImageDataUrl = '';
+
+function formatBotHtml(raw) {
+  const safe = raw.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return safe
+    .replace(/`([^`\n]+)`/g, '<code class="bot-code">$1</code>')
+    .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+}
+
+function toggleBotExpand() {
+  const drawer = document.getElementById('bot-drawer');
+  const btn = document.getElementById('bot-expand-btn');
+  const isExp = drawer.classList.toggle('expanded');
+  if (btn) btn.textContent = isExp ? '⤡' : '⤢';
+}
+
+function toggleBot(forceOpen) {
+  const drawer = document.getElementById('bot-drawer');
+  if (forceOpen === true) drawer.classList.add('open');
+  else drawer.classList.toggle('open');
+  if (drawer.classList.contains('open') && document.getElementById('bot-messages').children.length === 0) {
+    const lang = document.documentElement.lang || 'fr';
+    appendBotBubble('bot', lang === 'ar'
+      ? 'مرحباً! أنا anas-bot، مساعدك السريع في علوم المهندس (SI). يمكنك طرح سؤال أو إرسال صورة تمرين 📷.'
+      : "Bonjour ! Je suis anas-bot (SI). Pose une question ou envoie la photo d'un exercice 📷.");
+  }
+}
+
+function clearBotChat() {
+  botHistory = [];
+  clearBotImage();
+  const box = document.getElementById('bot-messages');
+  if (box) box.innerHTML = '';
+  toggleBot(true);
+}
+
+function askBotForLesson(id) {
+  const l = (typeof LESSONS !== 'undefined' ? LESSONS : []).find(x => x.id === id);
+  if (!l) return;
+  const ctx = `${l.filiere} · ${l.code}`;
+  document.getElementById('bot-context-label').textContent = `Contexte: ${ctx}`;
+  toggleBot(true);
+  appendBotBubble('bot', `Chapitre sélectionné : **${l.title_fr}**. Que veux-tu comprendre ?`);
+}
+
+function appendBotBubble(type, text, imgUrl) {
+  const box = document.getElementById('bot-messages');
+  const div = document.createElement('div');
+  div.className = 'msg ' + (type === 'user' ? 'msg-user' : type === 'blocked' ? 'msg-blocked' : 'msg-bot');
+  if (imgUrl) {
+    const img = document.createElement('img');
+    img.src = imgUrl;
+    img.className = 'bot-msg-img';
+    div.appendChild(img);
+  }
+  const span = document.createElement('div');
+  span.innerHTML = formatBotHtml(text);
+  div.appendChild(span);
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+  return { div, span };
+}
+
+function handleBotImage(event) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const img = new Image();
+    img.onload = () => {
+      const maxDim = 1024;
+      let w = img.width, h = img.height;
+      if (w > maxDim || h > maxDim) {
+        if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+        else { w = Math.round((w * maxDim) / h); h = maxDim; }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      pendingImageDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+      const prev = document.getElementById('bot-img-preview');
+      const thumb = document.getElementById('bot-img-thumb');
+      if (thumb) thumb.src = pendingImageDataUrl;
+      if (prev) prev.classList.remove('hidden');
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearBotImage() {
+  pendingImageDataUrl = '';
+  const inp = document.getElementById('bot-img-input');
+  if (inp) inp.value = '';
+  const prev = document.getElementById('bot-img-preview');
+  if (prev) prev.classList.add('hidden');
+}
+
+function sendQuick(text) {
+  document.getElementById('bot-input').value = text;
+  sendBotMsg(new Event('submit'));
+}
+
+function renderStreamOutput(bubble, rawText) {
+  const box = document.getElementById('bot-messages');
+  if (rawText.length < 11 && rawText.startsWith('[')) return;
+  const isBlocked = /^\[HORS_SI\]/i.test(rawText);
+  bubble.div.className = 'msg ' + (isBlocked ? 'msg-blocked' : 'msg-bot');
+  const clean = rawText.replace(/^\[(SI|HORS_SI)\]\s*/i, '');
+  bubble.span.innerHTML = formatBotHtml(clean || '...');
+  box.scrollTop = box.scrollHeight;
+  return { isBlocked, clean };
+}
+
+async function sendBotMsg(e) {
+  e.preventDefault();
+  const input = document.getElementById('bot-input');
+  const btn = document.getElementById('bot-send-btn');
+  const q = input.value.trim();
+  const imgToSend = pendingImageDataUrl;
+  if (!q && !imgToSend) return;
+
+  input.value = '';
+  clearBotImage();
+  appendBotBubble('user', q || '📷 Exercice / Schéma', imgToSend);
+  btn.disabled = true;
+
+  const ctxText = document.getElementById('bot-context-label')?.textContent?.replace('Contexte:', '').trim() || 'Général';
+  const bubble = appendBotBubble('bot', '...');
+
+  try {
+    const res = await fetch('/api/bot', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        question: q,
+        context: ctxText,
+        history: botHistory.slice(-6),
+        imageDataUrl: imgToSend,
+      }),
+    });
+
+    const ct = res.headers.get('content-type') || '';
+    if (ct.includes('text/event-stream') && res.body) {
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let sseBuf = '';
+      let fullRaw = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        sseBuf += decoder.decode(value, { stream: true });
+        const lines = sseBuf.split('\n');
+        sseBuf = lines.pop() || '';
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (!trimmed.startsWith('data:')) continue;
+          const payload = trimmed.slice(5).trim();
+          if (payload === '[DONE]') continue;
+          try {
+            const chunk = JSON.parse(payload);
+            if (typeof chunk.response === 'string') {
+              fullRaw += chunk.response;
+              renderStreamOutput(bubble, fullRaw);
+            }
+          } catch {}
+        }
+      }
+      const finalState = renderStreamOutput(bubble, fullRaw) || { isBlocked: false, clean: fullRaw };
+      if (!finalState.isBlocked && finalState.clean) {
+        botHistory.push({ role: 'user', content: q || '[Image SI]' });
+        botHistory.push({ role: 'assistant', content: finalState.clean });
+      }
+    } else {
+      const data = await res.json();
+      bubble.div.className = 'msg ' + (data.in_si_scope === false ? 'msg-blocked' : 'msg-bot');
+      bubble.span.innerHTML = formatBotHtml(data.reply || 'Aucune réponse reçue.');
+      if (data.in_si_scope !== false && data.reply) {
+        botHistory.push({ role: 'user', content: q || '[Image SI]' });
+        botHistory.push({ role: 'assistant', content: data.reply });
+      }
+    }
+  } catch {
+    bubble.div.className = 'msg msg-blocked';
+    bubble.span.textContent = 'Erreur de connexion avec anas-bot.';
+  } finally {
+    btn.disabled = false;
+  }
+}
+// END_BOT_JS
