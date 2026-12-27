@@ -3,7 +3,7 @@
 Plateforme éducative marocaine **gratuite et sans publicité** dédiée aux **Sciences de l'Ingénieur (SI)** au lycée.
 
 - **Site en ligne :** [pico-si.pico-si.workers.dev](https://pico-si.pico-si.workers.dev/)
-- **Fondateur :** Anas Ouaddaf (2ème Bac STM · Maroc)
+- **Fondateur :** Anas Ouaddaf (2ème Bac STM)
 
 ---
 
@@ -12,8 +12,8 @@ Plateforme éducative marocaine **gratuite et sans publicité** dédiée aux **S
 - **Cours & Résumés :** Organisés par filières (`2STM`, `2STE`, `2SMB`, `1STM`, `1STE`, `TCT`) avec lecteur PDF/vidéo intégré, filtres par notions (`#tags`) et suivi de progression local (`localStorage`).
 - **Examens Nationaux (BAC) :** Annales dédiées aux filières `STM`, `STE` et `SMB` (`Sujet`, `Doc Ressource`, `Doc Réponse`, `Corrigé`), recherchables par année ou système étudié.
 - **Outils SI (Hors-ligne) :**
-  - Calculatrice **Engrenages & Transmission** ($r, N_2, P_1, P_2, C_2$)
-  - Calculatrice **RdM — Traction** ($\sigma = N / S \le R_{pe}$)
+  - Calculatrice **Engrenages & Transmission** 
+  - Calculatrice **RdM — Traction**
   - Convertisseur numérique (**Décimal / Binaire / Hexadécimal / Gray**)
   - **Formulaire express** accessible à tout moment
 - **QCM Rapide :** Auto-évaluation avec correction instantanée.
