@@ -8,9 +8,8 @@ desc_fr: Module m, entraxe a, rapport de réduction r, sens de rotation et effor
 desc_ar: الموديول <span class='tech-term'>m</span>، المسافة بين المحاور <span class='tech-term'>a</span>، ونسبة التخفيض <span class='tech-term'>r</span>.
 desc_en: Gear module, center distance, transmission ratio and tooth forces.
 tags:
-  - Engrenages
   - Transmettre
-pdf_url: /uploads/16-Engrenages(1).pdf
+pdf_url: https://drive.google.com/file/d/19F-lYuyAq8WbTIVaeZMijbyBJPr6qbCH/view?usp=drive_link
 video_url: ''
-order: 1
+order: 9
 ---
