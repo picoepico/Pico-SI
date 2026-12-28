@@ -29,6 +29,7 @@ collections:
       - { label: "Fichier PDF (Upload < 25MB ou lien Drive)", name: pdf_url, widget: file, required: false }
       - { label: "Lien Vidéo YouTube (optionnel)", name: video_url, widget: string, required: false }
       - { label: "Ordre d'affichage", name: order, widget: number, default: 10, required: false }
+      - { label: "Contenu texte du cours (pour anas-bot, optionnel)", name: body, widget: text, required: false }
 
   - name: bacs
     label: "Examens Nationaux (BAC)"
