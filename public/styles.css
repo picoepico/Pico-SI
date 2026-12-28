@@ -203,4 +203,8 @@ main { max-width: 1500px; margin: 0 auto; padding: 1.25rem 1.25rem 5rem; }
 .bot-msg-img { max-width: 100%; max-height: 180px; border-radius: 6px; margin-bottom: 0.4rem; display: block; border: 1px solid rgba(255,255,255,0.2); }
 .bot-confirm { padding: 0.5rem 0.9rem; background: var(--danger-soft); border-bottom: 1px solid var(--danger); font-size: 0.8rem; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
 .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+.fav-btn { border: none; background: transparent; padding: 0.1rem 0.3rem; font-size: 1.05rem; line-height: 1; color: var(--text-muted); cursor: pointer; }
+.fav-btn:hover { background: transparent; color: var(--warn); transform: scale(1.1); }
+.fav-btn.active { color: #f59e0b; }
+.fav-chip.active { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); }
 /* END_STYLES */
