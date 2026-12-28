@@ -15,8 +15,12 @@ let currentQcmTrack = "all";
 let currentFormulaCat = "all";
 let currentLang = localStorage.getItem("pico_si_lang") || "fr";
 let activeTag = null;
+let filterFavLessons = false;
+let filterFavBacs = false;
 let completedIds = JSON.parse(localStorage.getItem("pico_si_done") || "[]");
 let completedBacIds = JSON.parse(localStorage.getItem("pico_si_bac_done") || "[]");
+let favLessonIds = JSON.parse(localStorage.getItem("pico_si_fav_lessons") || "[]");
+let favBacIds = JSON.parse(localStorage.getItem("pico_si_fav_bacs") || "[]");
 let qcmAnswered = {};
 let botContext = "2STM · Général";
 let turnstileToken = "";
@@ -34,6 +38,48 @@ function toggleBacDone(id) {
   renderBacs();
 }
 
+function toggleFav(kind, id) {
+  const isBac = kind === "bac";
+  const arr = isBac ? favBacIds : favLessonIds;
+  if (!arr.includes(id)) {
+    if (isBac) {
+      favBacIds.push(id);
+      localStorage.setItem("pico_si_fav_bacs", JSON.stringify(favBacIds));
+      renderBacs();
+    } else {
+      favLessonIds.push(id);
+      localStorage.setItem("pico_si_fav_lessons", JSON.stringify(favLessonIds));
+      renderCourses();
+    }
+    return;
+  }
+  const title = currentLang === "ar" ? "تأكيد الإزالة" : currentLang === "en" ? "Confirm removal" : "Confirmation";
+  const msg = currentLang === "ar" ? "هل تريد فعلاً إزالة هذا العنصر من المفضلة (★)؟" : currentLang === "en" ? "Remove this item from favorites (★)?" : "Retirer cet élément des favoris (★) ?";
+  const yes = currentLang === "ar" ? "إزالة" : currentLang === "en" ? "Remove" : "Retirer";
+  const no = currentLang === "ar" ? "إلغاء" : currentLang === "en" ? "Cancel" : "Annuler";
+  document.getElementById("modal-title").textContent = title;
+  document.getElementById("modal-body").innerHTML = `
+    <p style="margin-bottom:1rem;">${msg}</p>
+    <div style="display:flex; gap:0.5rem; justify-content:flex-end;">
+      <button type="button" onclick="closeModal()">${no}</button>
+      <button type="button" class="btn-danger" onclick="confirmRemoveFav('${kind}', '${id}')">${yes}</button>
+    </div>`;
+  document.getElementById("modal-backdrop").classList.add("open");
+}
+
+function confirmRemoveFav(kind, id) {
+  if (kind === "bac") {
+    favBacIds = favBacIds.filter(x => x !== id);
+    localStorage.setItem("pico_si_fav_bacs", JSON.stringify(favBacIds));
+    renderBacs();
+  } else {
+    favLessonIds = favLessonIds.filter(x => x !== id);
+    localStorage.setItem("pico_si_fav_lessons", JSON.stringify(favLessonIds));
+    renderCourses();
+  }
+  closeModal();
+}
+
 function setLang(lang) {
   currentLang = I18N[lang] ? lang : "fr";
   localStorage.setItem("pico_si_lang", currentLang);
@@ -46,20 +92,14 @@ function setLang(lang) {
     if (t && t[key]) el.innerHTML = t[key];
   });
   if (t) {
-    const s1 = document.getElementById("search-input");
-    const s2 = document.getElementById("bac-search-input");
-    const s3 = document.getElementById("formula-search-input");
-    const bi = document.getElementById("bot-input");
+    const s1 = document.getElementById("search-input"), s2 = document.getElementById("bac-search-input");
+    const s3 = document.getElementById("formula-search-input"), bi = document.getElementById("bot-input");
     if (s1 && t.searchLessonsPh) s1.placeholder = t.searchLessonsPh;
     if (s2 && t.searchBacPh) s2.placeholder = t.searchBacPh;
     if (s3 && t.searchFormulasPh) s3.placeholder = t.searchFormulasPh;
     if (bi && t.botInputPh) bi.placeholder = t.botInputPh;
   }
-  renderFilierePills();
-  renderCourses();
-  renderBacs();
-  renderQcm();
-  renderFormulas();
+  renderFilierePills(); renderCourses(); renderBacs(); renderQcm(); renderFormulas();
 }
 
 function applyTheme(theme) {
@@ -68,11 +108,7 @@ function applyTheme(theme) {
   const icon = document.getElementById("theme-icon");
   if (icon) icon.textContent = theme === "dark" ? "☀" : "☾";
 }
-
-function toggleTheme() {
-  const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-  applyTheme(next);
-}
+function toggleTheme() { applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"); }
 
 function switchTab(tab) {
   ["courses", "bac", "qcm", "tools", "formulaire", "contribute", "about"].forEach(t => {
@@ -95,6 +131,7 @@ async function initTurnstile() {
 
 function renderFilierePills() {
   const t = I18N[currentLang] || I18N.fr;
+  const favLabel = currentLang === "ar" ? "المفضلة" : currentLang === "en" ? "Favorites" : "Favoris";
   document.getElementById("filiere-pills").innerHTML = FILIERES.map(f =>
     `<button class="filiere-btn ${f === currentFiliere ? "active" : ""}" onclick="selectFiliere('${f}')">${f}</button>`
   ).join("");
@@ -105,41 +142,42 @@ function renderFilierePills() {
     { id: "all", label: t.filterAll || "Toutes" },
     { id: "Normale", label: t.filterNormale || "Normale" },
     { id: "Rattrapage", label: t.filterRattrapage || "Rattrapage" }
-  ].map(s => `<button class="tag-chip ${s.id === currentBacSession ? "active" : ""}" onclick="setBacSession('${s.id}')">${s.label}</button>`).join("");
+  ].map(s => `<button class="tag-chip ${!filterFavBacs && s.id === currentBacSession ? "active" : ""}" onclick="setBacSession('${s.id}')">${s.label}</button>`).join("") +
+  `<button class="tag-chip fav-chip ${filterFavBacs ? "active" : ""}" onclick="toggleFavBacFilter()">★ ${favLabel}</button>`;
   document.getElementById("qcm-filiere-pills").innerHTML =
     `<button class="filiere-btn ${currentQcmTrack === "all" ? "active" : ""}" onclick="selectQcmTrack('all')">${t.qcmAllTracks || "Toutes"}</button>` +
     FILIERES.map(f => `<button class="filiere-btn ${f === currentQcmTrack ? "active" : ""}" onclick="selectQcmTrack('${f}')">${f}</button>`).join("");
   document.getElementById("formula-cat-pills").innerHTML = [
-    { id: "all", label: t.fCatAll || "Toutes" },
-    { id: "gears", label: t.fCatGears || "Engrenages" },
-    { id: "dyn", label: t.fCatDyn || "Dynamique" },
-    { id: "rdm", label: t.fCatRdm || "RdM" },
-    { id: "elec", label: t.fCatElec || "Électricité" },
-    { id: "info", label: t.fCatInfo || "Info & Logique" }
+    { id: "all", label: t.fCatAll || "Toutes" }, { id: "gears", label: t.fCatGears || "Engrenages" },
+    { id: "dyn", label: t.fCatDyn || "Dynamique" }, { id: "rdm", label: t.fCatRdm || "RdM" },
+    { id: "elec", label: t.fCatElec || "Électricité" }, { id: "info", label: t.fCatInfo || "Info & Logique" }
   ].map(c => `<button class="tag-chip ${c.id === currentFormulaCat ? "active" : ""}" onclick="selectFormulaCat('${c.id}')">${c.label}</button>`).join("");
 }
 
 function selectFiliere(f) {
-  currentFiliere = f; activeTag = null; botContext = `${f} · Général`;
+  currentFiliere = f; activeTag = null; filterFavLessons = false; botContext = `${f} · Général`;
   document.getElementById("bot-context-label").textContent = `Contexte: ${botContext}`;
   renderFilierePills(); renderCourses();
 }
 function selectBacFiliere(f) {
-  currentBacFiliere = f; botContext = `BAC ${f}`;
+  currentBacFiliere = f; filterFavBacs = false; botContext = `BAC ${f}`;
   document.getElementById("bot-context-label").textContent = `Contexte: ${botContext}`;
   renderFilierePills(); renderBacs();
 }
-function setBacSession(s) { currentBacSession = s; renderFilierePills(); renderBacs(); }
+function setBacSession(s) { filterFavBacs = false; currentBacSession = s; renderFilierePills(); renderBacs(); }
+function toggleFavBacFilter() { filterFavBacs = !filterFavBacs; renderFilierePills(); renderBacs(); }
+function toggleFavLessonFilter() { filterFavLessons = !filterFavLessons; renderCourses(); }
 function selectQcmTrack(tr) { currentQcmTrack = tr; renderFilierePills(); renderQcm(); }
 function selectFormulaCat(cat) { currentFormulaCat = cat; renderFilierePills(); renderFormulas(); }
 function setTag(tag) { activeTag = (activeTag === tag) ? null : tag; renderCourses(); }
-function clearFilters() { activeTag = null; document.getElementById("search-input").value = ""; renderCourses(); }
-function clearBacFilters() { currentBacSession = "all"; document.getElementById("bac-search-input").value = ""; renderFilierePills(); renderBacs(); }
+function clearFilters() { activeTag = null; filterFavLessons = false; document.getElementById("search-input").value = ""; renderCourses(); }
+function clearBacFilters() { currentBacSession = "all"; filterFavBacs = false; document.getElementById("bac-search-input").value = ""; renderFilierePills(); renderBacs(); }
 function clearFormulaFilter() { currentFormulaCat = "all"; document.getElementById("formula-search-input").value = ""; renderFilierePills(); renderFormulas(); }
 
 function renderCourses() {
   const q = document.getElementById("search-input").value.trim().toLowerCase();
   const t = I18N[currentLang] || I18N.fr;
+  const favLabel = currentLang === "ar" ? "المفضلة" : currentLang === "en" ? "Favorites" : "Favoris";
   const fLessons = LESSONS.filter(l => l.filiere === currentFiliere);
   const notice = document.getElementById("filiere-notice");
   const cont = document.getElementById("courses-container");
@@ -148,27 +186,39 @@ function renderCourses() {
     notice.innerHTML = t.emptyFiliere; notice.classList.remove("hidden"); cont.classList.add("hidden");
     updateBar("progress-text", "progress-fill", 0, 0); document.getElementById("tag-row").innerHTML = ""; return;
   }
-  notice.classList.add("hidden"); cont.classList.remove("hidden");
 
   const allTags = [...new Set(fLessons.flatMap(l => l.tags || []))];
   document.getElementById("tag-row").innerHTML =
-    `<span class="tag-chip ${activeTag === null ? "active" : ""}" onclick="setTag(null)">${t.allTags}</span>` +
+    `<span class="tag-chip ${!filterFavLessons && activeTag === null ? "active" : ""}" onclick="filterFavLessons=false;setTag(null)">${t.allTags}</span>` +
+    `<span class="tag-chip fav-chip ${filterFavLessons ? "active" : ""}" onclick="toggleFavLessonFilter()">★ ${favLabel}</span>` +
     allTags.map(tag => `<span class="tag-chip ${activeTag === tag ? "active" : ""}" onclick="setTag('${tag}')">#${tag}</span>`).join("");
 
   const filtered = fLessons.filter(l => {
     const text = `${l.title_fr} ${l.title_ar} ${l.title_en || ""} ${l.desc_fr} ${(l.tags || []).join(" ")}`.toLowerCase();
-    return (!q || text.includes(q)) && (!activeTag || (l.tags || []).includes(activeTag));
+    return (!q || text.includes(q)) && (!activeTag || (l.tags || []).includes(activeTag)) && (!filterFavLessons || favLessonIds.includes(l.id));
   });
+
+  updateBar("progress-text", "progress-fill", fLessons.filter(l => completedIds.includes(l.id)).length, fLessons.length);
+  if (filtered.length === 0) {
+    notice.innerHTML = t.emptyFiliere; notice.classList.remove("hidden"); cont.classList.add("hidden"); return;
+  }
+  notice.classList.add("hidden"); cont.classList.remove("hidden");
 
   document.getElementById("lessons-count").textContent = filtered.length;
   document.getElementById("lessons-grid").innerHTML = filtered.map(l => {
-    const isDone = completedIds.includes(l.id);
+    const isDone = completedIds.includes(l.id), isFav = favLessonIds.includes(l.id);
     const title = currentLang === "ar" ? l.title_ar : (currentLang === "en" && l.title_en ? l.title_en : l.title_fr);
     const desc = currentLang === "ar" ? l.desc_ar : (currentLang === "en" && l.desc_en ? l.desc_en : l.desc_fr);
     return `
       <article class="card ${isDone ? "done" : ""}">
         <div>
-          <div class="card-top"><span class="module-code">${l.code}</span><label class="check-done"><input type="checkbox" ${isDone ? "checked" : ""} onchange="toggleDone('${l.id}')"><span>${t.doneLabel}</span></label></div>
+          <div class="card-top">
+            <span class="module-code">${l.code}</span>
+            <div style="display:flex;align-items:center;gap:0.45rem;">
+              <button type="button" class="fav-btn ${isFav ? "active" : ""}" onclick="toggleFav('lesson', '${l.id}')" title="Favori">${isFav ? "★" : "☆"}</button>
+              <label class="check-done"><input type="checkbox" ${isDone ? "checked" : ""} onchange="toggleDone('${l.id}')"><span>${t.doneLabel}</span></label>
+            </div>
+          </div>
           <h3>${title}</h3><p class="card-desc">${desc}</p>
         </div>
         <div>
@@ -183,8 +233,6 @@ function renderCourses() {
         </div>
       </article>`;
   }).join("");
-
-  updateBar("progress-text", "progress-fill", fLessons.filter(l => completedIds.includes(l.id)).length, fLessons.length);
 }
 
 function renderBacs() {
@@ -201,7 +249,7 @@ function renderBacs() {
 
   const filtered = fBacs.filter(b => {
     const text = `${b.year} ${b.session} ${b.title_fr} ${b.title_ar} ${b.system}`.toLowerCase();
-    return (!q || text.includes(q)) && (currentBacSession === "all" || b.session === currentBacSession);
+    return (!q || text.includes(q)) && (currentBacSession === "all" || b.session === currentBacSession) && (!filterFavBacs || favBacIds.includes(b.id));
   });
 
   if (filtered.length === 0) {
@@ -211,7 +259,7 @@ function renderBacs() {
 
   document.getElementById("bac-count").textContent = filtered.length;
   document.getElementById("bac-list").innerHTML = filtered.map(b => {
-    const isDone = completedBacIds.includes(b.id);
+    const isDone = completedBacIds.includes(b.id), isFav = favBacIds.includes(b.id);
     const title = currentLang === "ar" ? b.title_ar : b.title_fr;
     const sClass = b.session === "Normale" ? "normale" : "rattrapage";
     const sLabel = b.session === "Normale" ? (t.filterNormale || "Normale") : (t.filterRattrapage || "Rattrapage");
@@ -220,7 +268,10 @@ function renderBacs() {
         <div class="bac-info" style="flex:1; min-width:200px;">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.25rem;">
             <span class="session-badge ${sClass}">${b.year} · ${sLabel}</span>
-            <label class="check-done"><input type="checkbox" ${isDone ? "checked" : ""} onchange="toggleBacDone('${b.id}')"><span>${t.bacDoneLabel || "Fait"}</span></label>
+            <div style="display:flex;align-items:center;gap:0.45rem;">
+              <button type="button" class="fav-btn ${isFav ? "active" : ""}" onclick="toggleFav('bac', '${b.id}')" title="Favori">${isFav ? "★" : "☆"}</button>
+              <label class="check-done"><input type="checkbox" ${isDone ? "checked" : ""} onchange="toggleBacDone('${b.id}')"><span>${t.bacDoneLabel || "Fait"}</span></label>
+            </div>
           </div>
           <h4>${title}</h4>
           <div class="bac-meta"><span style="font-size:0.82rem; color:var(--text-muted);">${b.system}</span></div>
@@ -236,27 +287,11 @@ function renderBacs() {
 }
 
 function renderFormulas() {
-  const qEl = document.getElementById("formula-search-input");
-  const q = qEl ? qEl.value.trim().toLowerCase() : "";
+  const qEl = document.getElementById("formula-search-input"), q = qEl ? qEl.value.trim().toLowerCase() : "";
   const cards = FORMULAS.filter(sec => currentFormulaCat === "all" || sec.cat === currentFormulaCat).map(sec => {
-    const items = sec.items.filter(it => {
-      if (!q) return true;
-      return `${it.label.fr} ${it.label.ar} ${it.label.en} ${it.eq} ${it.note}`.toLowerCase().includes(q);
-    });
+    const items = sec.items.filter(it => !q || `${it.label.fr} ${it.label.ar} ${it.label.en} ${it.eq} ${it.note}`.toLowerCase().includes(q));
     if (!items.length) return "";
-    const title = sec.title[currentLang] || sec.title.fr;
-    return `
-      <div class="tool-box">
-        <div class="formula-card-title">${title}</div>
-        ${items.map(it => `
-          <div class="formula-row">
-            <div>
-              <div>${it.label[currentLang] || it.label.fr}</div>
-              ${it.note ? `<div class="formula-note">${it.note}</div>` : ''}
-            </div>
-            <span class="formula-eq">${it.eq}</span>
-          </div>`).join("")}
-      </div>`;
+    return `<div class="tool-box"><div class="formula-card-title">${sec.title[currentLang] || sec.title.fr}</div>${items.map(it => `<div class="formula-row"><div><div>${it.label[currentLang] || it.label.fr}</div>${it.note ? `<div class="formula-note">${it.note}</div>` : ''}</div><span class="formula-eq">${it.eq}</span></div>`).join("")}</div>`;
   }).filter(Boolean);
   document.getElementById("formula-grid").innerHTML = cards.length ? cards.join("") : `<div class="empty-state">Aucune formule trouvée.</div>`;
 }
@@ -270,22 +305,12 @@ function updateBar(textId, fillId, done, total) {
 function renderQcm() {
   const list = currentQcmTrack === "all" ? QCMS : QCMS.filter(x => (x.tracks || []).includes(currentQcmTrack));
   document.getElementById("qcm-container").innerHTML = list.map((item, idx) => {
-    const picked = qcmAnswered[item.id];
-    const showExp = picked !== undefined;
+    const picked = qcmAnswered[item.id], showExp = picked !== undefined;
     return `
       <div class="qcm-card">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span class="module-code">Q${idx + 1} · ${item.topic || "SI"}</span>
-          <span class="mono" style="font-size:0.72rem; color:var(--text-muted);">${(item.tracks || []).join(" / ")}</span>
-        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center;"><span class="module-code">Q${idx + 1} · ${item.topic || "SI"}</span><span class="mono" style="font-size:0.72rem; color:var(--text-muted);">${(item.tracks || []).join(" / ")}</span></div>
         <p style="margin-top:0.45rem; font-weight:500;">${item.q[currentLang] || item.q.fr}</p>
-        <div class="qcm-options">
-          ${item.opts.map((opt, oi) => {
-            let cls = "qcm-opt";
-            if (showExp) { if (oi === item.ans) cls += " correct"; else if (oi === picked) cls += " wrong"; }
-            return `<button class="${cls}" onclick="answerQcm('${item.id}', ${oi})">${opt}</button>`;
-          }).join("")}
-        </div>
+        <div class="qcm-options">${item.opts.map((opt, oi) => `<button class="qcm-opt ${showExp ? (oi === item.ans ? "correct" : oi === picked ? "wrong" : "") : ""}" onclick="answerQcm('${item.id}', ${oi})">${opt}</button>`).join("")}</div>
         <div class="qcm-explain" style="display:${showExp ? "block" : "none"};">${item.explain[currentLang] || item.explain.fr}</div>
       </div>`;
   }).join("");
@@ -331,8 +356,7 @@ function toEmbedUrl(raw, mode) {
 }
 function openLessonDoc(id, mode) {
   const l = LESSONS.find(x => x.id === id); if (!l) return;
-  const title = currentLang === "ar" ? l.title_ar : (currentLang === "en" && l.title_en ? l.title_en : l.title_fr);
-  showDocModal(title, mode === "video" ? (l.video_url || "") : (l.pdf_url || ""), mode);
+  showDocModal(currentLang === "ar" ? l.title_ar : (currentLang === "en" && l.title_en ? l.title_en : l.title_fr), mode === "video" ? (l.video_url || "") : (l.pdf_url || ""), mode);
 }
 function openBacDoc(id, field, label) {
   const b = BACS.find(x => x.id === id); if (!b) return;
@@ -371,47 +395,6 @@ async function submitContrib(e) {
       turnstileToken = "";
     } else { status.innerHTML = `<div class="alert alert-err">${data.error || "Erreur lors de l'envoi."}</div>`; }
   } catch { status.innerHTML = `<div class="alert alert-err">Erreur réseau. Réessaie plus tard.</div>`; }
-  finally { btn.disabled = false; }
-}
-
-function toggleBotExpand() {
-  const drawer = document.getElementById("bot-drawer"), btn = document.getElementById("bot-expand-btn");
-  const isExp = drawer.classList.toggle("expanded");
-  if (btn) btn.textContent = isExp ? "⤡" : "⤢";
-}
-function toggleBot(forceOpen) {
-  const drawer = document.getElementById("bot-drawer");
-  if (forceOpen === true) drawer.classList.add("open"); else drawer.classList.toggle("open");
-  if (drawer.classList.contains("open") && document.getElementById("bot-messages").children.length === 0) {
-    appendBotMsg("bot", currentLang === "ar"
-      ? "مرحباً! أنا anas-bot، مساعدك في علوم المهندس (SI). اطرح سؤالك في الدروس أو امتحانات الباك."
-      : "Bonjour ! Je suis anas-bot, dédié aux Sciences de l'Ingénieur (SI). Pose-moi une question sur tes cours ou examens.");
-  }
-}
-function askBotForLesson(id) {
-  const l = LESSONS.find(x => x.id === id); if (!l) return;
-  botContext = `${l.filiere} · ${l.code}`;
-  document.getElementById("bot-context-label").textContent = `Contexte: ${botContext}`;
-  toggleBot(true);
-  appendBotMsg("bot", `Chapitre sélectionné : ${l.title_fr}. Que veux-tu comprendre ?`);
-}
-function appendBotMsg(type, text) {
-  const box = document.getElementById("bot-messages"), div = document.createElement("div");
-  div.className = "msg " + (type === "user" ? "msg-user" : type === "blocked" ? "msg-blocked" : "msg-bot");
-  div.textContent = text; box.appendChild(div); box.scrollTop = box.scrollHeight; return div;
-}
-function sendQuick(text) { document.getElementById("bot-input").value = text; sendBotMsg(new Event('submit')); }
-async function sendBotMsg(e) {
-  e.preventDefault();
-  const input = document.getElementById("bot-input"), btn = document.getElementById("bot-send-btn"), q = input.value.trim();
-  if (!q) return; input.value = ""; appendBotMsg("user", q); btn.disabled = true;
-  const loading = appendBotMsg("bot", "...");
-  try {
-    const res = await fetch('/api/bot', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: q, context: botContext }) });
-    const data = await res.json();
-    loading.className = "msg " + (data.in_si_scope === false ? "msg-blocked" : "msg-bot");
-    loading.textContent = data.reply || "Aucune réponse reçue.";
-  } catch { loading.className = "msg msg-blocked"; loading.textContent = "Erreur de connexion avec anas-bot."; }
   finally { btn.disabled = false; }
 }
 
