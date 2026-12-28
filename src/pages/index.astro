@@ -6,7 +6,7 @@ const lessonEntries = await getCollection('lessons');
 const bacEntries = await getCollection('bacs');
 
 const initialLessons = lessonEntries
-  .map((entry) => ({ id: entry.id, ...entry.data }))
+  .map((entry) => ({ id: entry.id, ...entry.data, body: (entry.body || '').slice(0, 2500) }))
   .sort((a, b) => (a.order ?? 10) - (b.order ?? 10));
 
 const initialBacs = bacEntries
