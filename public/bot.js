@@ -1,11 +1,53 @@
 let botHistory = [];
 let pendingImageDataUrl = '';
+let activeLessonId = null;
 
 function formatBotHtml(raw) {
   const safe = raw.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   return safe
     .replace(/`([^`\n]+)`/g, '<code class="bot-code">$1</code>')
     .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+}
+
+function buildCourseContext(query) {
+  const lessons = typeof LESSONS !== 'undefined' ? LESSONS : [];
+  const formulas = typeof FORMULAS !== 'undefined' ? FORMULAS : [];
+  const chunks = [];
+
+  if (activeLessonId) {
+    const l = lessons.find(x => x.id === activeLessonId);
+    if (l) {
+      chunks.push(`Cours actif [${l.filiere} · ${l.code}] : ${l.title_fr}\nRésumé : ${l.desc_fr}` + (l.body ? `\nContenu : ${l.body}` : ''));
+    }
+  }
+
+  const words = (query || '').toLowerCase().split(/[^a-z0-9\u0600-\u06FF]+/).filter(w => w.length >= 3);
+  if (words.length) {
+    const scored = lessons
+      .filter(l => l.id !== activeLessonId)
+      .map(l => {
+        const hay = `${l.code} ${l.title_fr} ${l.desc_fr} ${(l.tags || []).join(' ')} ${l.body || ''}`.toLowerCase();
+        const score = words.reduce((acc, w) => acc + (hay.includes(w) ? 1 : 0), 0);
+        return { l, score };
+      })
+      .filter(x => x.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 2);
+
+    scored.forEach(({ l }) => {
+      chunks.push(`Cours [${l.filiere} · ${l.code}] : ${l.title_fr}\nRésumé : ${l.desc_fr}` + (l.body ? `\nContenu : ${l.body}` : ''));
+    });
+
+    const fMatches = [];
+    formulas.forEach(sec => {
+      sec.items.forEach(it => {
+        const hay = `${sec.title.fr} ${it.label.fr} ${it.eq} ${it.note}`.toLowerCase();
+        if (words.some(w => hay.includes(w))) fMatches.push(`- ${it.label.fr} : ${it.eq}`);
+      });
+    });
+    if (fMatches.length) chunks.push(`Formules du site :\n${fMatches.slice(0, 6).join('\n')}`);
+  }
+  return chunks.join('\n\n').slice(0, 2500);
 }
 
 function toggleBotExpand() {
@@ -42,6 +84,7 @@ function clearBotChat() {
 
 function confirmClearBotChat() {
   botHistory = [];
+  activeLessonId = null;
   clearBotImage();
   cancelClearBotChat();
   const box = document.getElementById('bot-messages');
@@ -57,8 +100,8 @@ function cancelClearBotChat() {
 function askBotForLesson(id) {
   const l = (typeof LESSONS !== 'undefined' ? LESSONS : []).find(x => x.id === id);
   if (!l) return;
-  const ctx = `${l.filiere} · ${l.code}`;
-  document.getElementById('bot-context-label').textContent = `Contexte: ${ctx}`;
+  activeLessonId = id;
+  document.getElementById('bot-context-label').textContent = `Contexte: ${l.filiere} · ${l.code}`;
   toggleBot(true);
   appendBotBubble('bot', `Chapitre sélectionné : **${l.title_fr}**. Que veux-tu comprendre ?`);
 }
@@ -147,6 +190,7 @@ async function sendBotMsg(e) {
   btn.disabled = true;
 
   const ctxText = document.getElementById('bot-context-label')?.textContent?.replace('Contexte:', '').trim() || 'Général';
+  const courseContent = buildCourseContext(q);
   const bubble = appendBotBubble('bot', '...');
 
   try {
@@ -156,6 +200,7 @@ async function sendBotMsg(e) {
       body: JSON.stringify({
         question: q,
         context: ctxText,
+        courseContent,
         history: botHistory.slice(-6),
         imageDataUrl: imgToSend,
       }),
