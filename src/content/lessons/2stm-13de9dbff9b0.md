@@ -13,3 +13,12 @@ pdf_url: https://drive.google.com/file/d/1_BcwttO7nIcc8xqZtECWpNKFg5Lm9GX4/view?
 video_url: ''
 order: 15
 ---
+
+Boîte de vitesses : juxtaposition de réducteurs (r1, r2, r3...) et inverseurs pour adapter le couple moteur au couple résistant.
+Variateurs (variation continue de vitesse) ; Inverseurs de marche (inversion du sens de rotation).
+Organes de sélection :
+- Crabots : accouplement par obstacle sans glissement (changement de vitesse à l'arrêt).
+- Synchronisateurs à billes : égalisent la vitesse de 2 arbres avant crabotage (1er temps : entraînement par cônes de friction ; 2ème temps : bille s'efface, crabotage sans choc).
+- Synchronisateurs à clavettes coulissantes : toutes les roues restent toujours en prise.
+- Fourchettes : commandent la translation d'un pignon baladeur, crabot ou synchroniseur (solidaires d'un coulisseau).
+Agencements : boîtes manuelles à 2 arbres (primaire, secondaire) et à 3 arbres (primaire, intermédiaire, secondaire + pignon inverseur pour marche arrière M.A).
