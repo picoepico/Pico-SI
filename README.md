@@ -3,7 +3,7 @@
 Plateforme éducative marocaine **gratuite et sans publicité** dédiée aux **Sciences de l'Ingénieur (SI)** au lycée.
 
 - **Site en ligne :** [pico-si.pico-si.workers.dev](https://pico-si.pico-si.workers.dev/)
-- **Fondateur :** Anas Ouaddaf (2ème Bac STM)
+- **Fondateur :** Anass Ouaddaf (2ème Bac STM)
 
 ---
 
