@@ -1,0 +1,29 @@
+---
+export const prerender = true;
+---
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>404 — Pico SI</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <main style="min-height:80vh; display:grid; place-items:center;">
+    <div class="tool-box" style="max-width:460px; width:100%; text-align:center; padding:2rem;">
+      <div class="brand-mark" style="margin-bottom:0.85rem;">p·SI · 404</div>
+      <h1 style="font-size:1.25rem; margin-bottom:0.4rem;">Page introuvable</h1>
+      <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:1.2rem;">
+        Cette page n'existe pas ou a été déplacée.
+      </p>
+      <a href="/" class="btn btn-primary">Retour à Pico SI</a>
+    </div>
+  </main>
+  <script is:inline>
+    const t = localStorage.getItem('pico_si_theme');
+    if (t) document.documentElement.setAttribute('data-theme', t);
+  </script>
+</body>
+</html>
