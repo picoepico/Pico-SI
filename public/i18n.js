@@ -25,7 +25,7 @@ window.PICO_I18N = {
     contribTip1: "Mettez votre PDF sur Google Drive (accès « Tous les utilisateurs disposant du lien »).",
     contribTip2: "Précisez la filière et le chapitre exact dans la note.",
     contribTip3: "Votre nom apparaîtra en remerciement si vous le souhaitez.",
-    aboutCreatorTitle: "Anas Ouaddaf — Fondateur de Pico SI",
+    aboutCreatorTitle: "Anass Ouaddaf — Fondateur de Pico SI",
     aboutCreatorSub: "Élève en 2ème Bac Sciences et Technologies Mécaniques (2STM) · Maroc",
     aboutMission1: "<strong>Pico SI</strong> est une plateforme éducative gratuite et sans publicité, créée dans le cadre du partage du savoir pour aider les élèves des filières techniques et scientifiques marocaines (TCT, 1STE, 1STM, 2STE, 2STM, 2SMB).",
     aboutMission2: "L'objectif est de regrouper des cours clairs, les annales du Baccalauréat, des outils de calcul et l'assistant intelligent <strong>anas-bot</strong> dédié uniquement aux Sciences de l'Ingénieur.",
