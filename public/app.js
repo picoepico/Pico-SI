@@ -39,18 +39,10 @@ function toggleBacDone(id) {
 }
 
 function toggleFav(kind, id) {
-  const isBac = kind === "bac";
-  const arr = isBac ? favBacIds : favLessonIds;
+  const isBac = kind === "bac", arr = isBac ? favBacIds : favLessonIds;
   if (!arr.includes(id)) {
-    if (isBac) {
-      favBacIds.push(id);
-      localStorage.setItem("pico_si_fav_bacs", JSON.stringify(favBacIds));
-      renderBacs();
-    } else {
-      favLessonIds.push(id);
-      localStorage.setItem("pico_si_fav_lessons", JSON.stringify(favLessonIds));
-      renderCourses();
-    }
+    if (isBac) { favBacIds.push(id); localStorage.setItem("pico_si_fav_bacs", JSON.stringify(favBacIds)); renderBacs(); }
+    else { favLessonIds.push(id); localStorage.setItem("pico_si_fav_lessons", JSON.stringify(favLessonIds)); renderCourses(); }
     return;
   }
   const title = currentLang === "ar" ? "تأكيد الإزالة" : currentLang === "en" ? "Confirm removal" : "Confirmation";
@@ -58,26 +50,39 @@ function toggleFav(kind, id) {
   const yes = currentLang === "ar" ? "إزالة" : currentLang === "en" ? "Remove" : "Retirer";
   const no = currentLang === "ar" ? "إلغاء" : currentLang === "en" ? "Cancel" : "Annuler";
   document.getElementById("modal-title").textContent = title;
-  document.getElementById("modal-body").innerHTML = `
-    <p style="margin-bottom:1rem;">${msg}</p>
-    <div style="display:flex; gap:0.5rem; justify-content:flex-end;">
-      <button type="button" onclick="closeModal()">${no}</button>
-      <button type="button" class="btn-danger" onclick="confirmRemoveFav('${kind}', '${id}')">${yes}</button>
-    </div>`;
+  document.getElementById("modal-body").innerHTML = `<p style="margin-bottom:1rem;">${msg}</p><div style="display:flex;gap:0.5rem;justify-content:flex-end;"><button type="button" onclick="closeModal()">${no}</button><button type="button" class="btn-danger" onclick="confirmRemoveFav('${kind}','${id}')">${yes}</button></div>`;
   document.getElementById("modal-backdrop").classList.add("open");
 }
 
 function confirmRemoveFav(kind, id) {
-  if (kind === "bac") {
-    favBacIds = favBacIds.filter(x => x !== id);
-    localStorage.setItem("pico_si_fav_bacs", JSON.stringify(favBacIds));
-    renderBacs();
-  } else {
-    favLessonIds = favLessonIds.filter(x => x !== id);
-    localStorage.setItem("pico_si_fav_lessons", JSON.stringify(favLessonIds));
-    renderCourses();
-  }
+  if (kind === "bac") { favBacIds = favBacIds.filter(x => x !== id); localStorage.setItem("pico_si_fav_bacs", JSON.stringify(favBacIds)); renderBacs(); }
+  else { favLessonIds = favLessonIds.filter(x => x !== id); localStorage.setItem("pico_si_fav_lessons", JSON.stringify(favLessonIds)); renderCourses(); }
   closeModal();
+}
+
+function goContribute(filiere) {
+  const sel = document.getElementById("c-filiere");
+  const mapped = ["STM", "STE", "SMB"].includes(filiere) ? "2" + filiere : filiere;
+  if (sel && [...sel.options].some(o => o.value === mapped)) sel.value = mapped;
+  switchTab("contribute");
+}
+
+async function shareItem(kind, id, btn) {
+  let url = location.origin + "/", title = "Pico SI";
+  if (kind === "lesson") {
+    const l = LESSONS.find(x => x.id === id);
+    if (l) { url = `${location.origin}/?tab=courses&f=${encodeURIComponent(l.filiere)}&q=${encodeURIComponent(l.title_fr)}`; title = `Pico SI — ${l.title_fr}`; }
+  } else {
+    const b = BACS.find(x => x.id === id);
+    if (b) { url = `${location.origin}/?tab=bac&f=${encodeURIComponent((b.filiere || "").replace(/^2/, ""))}&y=${b.year}`; title = `Pico SI — ${b.title_fr}`; }
+  }
+  if (navigator.share) {
+    try { await navigator.share({ title, url }); return; } catch {}
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    if (btn) { const old = btn.textContent; btn.textContent = "✓"; setTimeout(() => { btn.textContent = old; }, 1400); }
+  } catch { prompt("Lien :", url); }
 }
 
 function setLang(lang) {
@@ -174,16 +179,66 @@ function clearFilters() { activeTag = null; filterFavLessons = false; document.g
 function clearBacFilters() { currentBacSession = "all"; filterFavBacs = false; document.getElementById("bac-search-input").value = ""; renderFilierePills(); renderBacs(); }
 function clearFormulaFilter() { currentFormulaCat = "all"; document.getElementById("formula-search-input").value = ""; renderFilierePills(); renderFormulas(); }
 
+function getLessonGroup(code) {
+  const raw = (code || "").split("·")[0].trim(), low = raw.toLowerCase();
+  const map = {
+    rappel: { fr: "Rappel & Mise à niveau", ar: "تذكير ومكتسبات قبلية", en: "Review & Prerequisites" },
+    alimenter: { fr: "Alimenter en énergie", ar: "التغذية بالطاقة (Alimenter)", en: "Energy Supply" },
+    distribuer: { fr: "Distribuer l'énergie", ar: "توزيع الطاقة (Distribuer)", en: "Energy Distribution" },
+    convertir: { fr: "Convertir l'énergie", ar: "تحويل الطاقة (Convertir)", en: "Energy Conversion" },
+    rdm: { fr: "Résistance des Matériaux (RdM)", ar: "مقاومة المواد (RdM)", en: "Mechanics of Materials (RdM)" },
+    transmettre: { fr: "Transmettre la puissance", ar: "نقل القدرة (Transmettre)", en: "Power Transmission" },
+    "mécanique": { fr: "Mécanique & Dynamique", ar: "الميكانيك والديناميك", en: "Mechanics & Dynamics" },
+    dynamique: { fr: "Dynamique des solides", ar: "ديناميك الأجسام الصلبة", en: "Rigid Body Dynamics" },
+    traiter: { fr: "Traiter l'information", ar: "معالجة المعلومات (Traiter)", en: "Information Processing" }
+  };
+  const found = map[low];
+  return { key: low || "other", label: found ? (found[currentLang] || found.fr) : (raw || "Modules") };
+}
+
+function renderLessonCard(l, t) {
+  const isDone = completedIds.includes(l.id), isFav = favLessonIds.includes(l.id);
+  const title = currentLang === "ar" ? l.title_ar : (currentLang === "en" && l.title_en ? l.title_en : l.title_fr);
+  const desc = currentLang === "ar" ? l.desc_ar : (currentLang === "en" && l.desc_en ? l.desc_en : l.desc_fr);
+  return `
+    <article class="card ${isDone ? "done" : ""}">
+      <div>
+        <div class="card-top">
+          <span class="module-code">${l.code}</span>
+          <div style="display:flex;align-items:center;gap:0.45rem;">
+            <button type="button" class="fav-btn ${isFav ? "active" : ""}" onclick="toggleFav('lesson', '${l.id}')" title="Favori">${isFav ? "★" : "☆"}</button>
+            <label class="check-done"><input type="checkbox" ${isDone ? "checked" : ""} onchange="toggleDone('${l.id}')"><span>${t.doneLabel}</span></label>
+          </div>
+        </div>
+        <h3>${title}</h3><p class="card-desc">${desc}</p>
+      </div>
+      <div>
+        <div class="card-tags" style="margin-bottom:0.65rem;">${(l.tags || []).map(tg => `<span class="mini-tag" onclick="setTag('${tg}')">#${tg}</span>`).join("")}</div>
+        <div class="card-actions">
+          <div class="btn-group">
+            <button class="btn-sm btn-primary" onclick="openLessonDoc('${l.id}', 'pdf')">${t.btnRead}</button>
+            <button class="btn-sm" onclick="openLessonDoc('${l.id}', 'video')">▶ ${t.btnVideo}</button>
+          </div>
+          <div class="btn-group">
+            <button class="btn-sm share-btn" onclick="shareItem('lesson', '${l.id}', this)" title="Partager">🔗</button>
+            <button class="btn-sm mono" onclick="askBotForLesson('${l.id}')">${t.btnAskBot}</button>
+          </div>
+        </div>
+      </div>
+    </article>`;
+}
+
 function renderCourses() {
   const q = document.getElementById("search-input").value.trim().toLowerCase();
   const t = I18N[currentLang] || I18N.fr;
   const favLabel = currentLang === "ar" ? "المفضلة" : currentLang === "en" ? "Favorites" : "Favoris";
+  const cBtn = currentLang === "ar" ? "ساهم بدروس لهذه الشعبة ←" : currentLang === "en" ? "Contribute to this track →" : "Contribuer à cette filière →";
   const fLessons = LESSONS.filter(l => l.filiere === currentFiliere);
-  const notice = document.getElementById("filiere-notice");
-  const cont = document.getElementById("courses-container");
+  const notice = document.getElementById("filiere-notice"), cont = document.getElementById("courses-container");
 
   if (fLessons.length === 0) {
-    notice.innerHTML = t.emptyFiliere; notice.classList.remove("hidden"); cont.classList.add("hidden");
+    notice.innerHTML = `<p style="margin-bottom:0.85rem;">${t.emptyFiliere}</p><button class="btn-primary btn-sm" onclick="goContribute('${currentFiliere}')">${cBtn}</button>`;
+    notice.classList.remove("hidden"); cont.classList.add("hidden");
     updateBar("progress-text", "progress-fill", 0, 0); document.getElementById("tag-row").innerHTML = ""; return;
   }
 
@@ -203,45 +258,35 @@ function renderCourses() {
     notice.innerHTML = t.emptyFiliere; notice.classList.remove("hidden"); cont.classList.add("hidden"); return;
   }
   notice.classList.add("hidden"); cont.classList.remove("hidden");
-
   document.getElementById("lessons-count").textContent = filtered.length;
-  document.getElementById("lessons-grid").innerHTML = filtered.map(l => {
-    const isDone = completedIds.includes(l.id), isFav = favLessonIds.includes(l.id);
-    const title = currentLang === "ar" ? l.title_ar : (currentLang === "en" && l.title_en ? l.title_en : l.title_fr);
-    const desc = currentLang === "ar" ? l.desc_ar : (currentLang === "en" && l.desc_en ? l.desc_en : l.desc_fr);
-    return `
-      <article class="card ${isDone ? "done" : ""}">
-        <div>
-          <div class="card-top">
-            <span class="module-code">${l.code}</span>
-            <div style="display:flex;align-items:center;gap:0.45rem;">
-              <button type="button" class="fav-btn ${isFav ? "active" : ""}" onclick="toggleFav('lesson', '${l.id}')" title="Favori">${isFav ? "★" : "☆"}</button>
-              <label class="check-done"><input type="checkbox" ${isDone ? "checked" : ""} onchange="toggleDone('${l.id}')"><span>${t.doneLabel}</span></label>
-            </div>
-          </div>
-          <h3>${title}</h3><p class="card-desc">${desc}</p>
-        </div>
-        <div>
-          <div class="card-tags" style="margin-bottom:0.65rem;">${(l.tags || []).map(tg => `<span class="mini-tag" onclick="setTag('${tg}')">#${tg}</span>`).join("")}</div>
-          <div class="card-actions">
-            <div class="btn-group">
-              <button class="btn-sm btn-primary" onclick="openLessonDoc('${l.id}', 'pdf')">${t.btnRead}</button>
-              <button class="btn-sm" onclick="openLessonDoc('${l.id}', 'video')">▶ ${t.btnVideo}</button>
-            </div>
-            <button class="btn-sm mono" onclick="askBotForLesson('${l.id}')">${t.btnAskBot}</button>
-          </div>
-        </div>
-      </article>`;
-  }).join("");
+
+  const gridEl = document.getElementById("lessons-grid");
+  if (!q && !activeTag && !filterFavLessons) {
+    const groups = [], map = {};
+    filtered.forEach(l => {
+      const g = getLessonGroup(l.code);
+      if (!map[g.key]) { map[g.key] = { label: g.label, items: [] }; groups.push(map[g.key]); }
+      map[g.key].items.push(l);
+    });
+    gridEl.className = "";
+    gridEl.innerHTML = groups.map(g => `
+      <div class="unit-group">
+        <div class="unit-head"><span>${g.label}</span><span class="count-badge">${g.items.length}</span></div>
+        <div class="grid">${g.items.map(l => renderLessonCard(l, t)).join("")}</div>
+      </div>`).join("");
+  } else {
+    gridEl.className = "grid";
+    gridEl.innerHTML = filtered.map(l => renderLessonCard(l, t)).join("");
+  }
 }
 
 function renderBacs() {
   const q = document.getElementById("bac-search-input").value.trim().toLowerCase();
   const t = I18N[currentLang] || I18N.fr;
+  const cBtn = currentLang === "ar" ? "ساهم بوطنيات لهذه الشعبة ←" : currentLang === "en" ? "Contribute exams →" : "Contribuer à cette filière →";
   const normBac = (f) => (f || "").replace(/^2/, "");
   const fBacs = BACS.filter(b => normBac(b.filiere) === currentBacFiliere);
-  const notice = document.getElementById("bac-notice");
-  const cont = document.getElementById("bac-container");
+  const notice = document.getElementById("bac-notice"), cont = document.getElementById("bac-container");
   const tagRow = document.getElementById("bac-tag-row");
   if (tagRow) tagRow.style.display = "none";
 
@@ -253,7 +298,10 @@ function renderBacs() {
   });
 
   if (filtered.length === 0) {
-    notice.innerHTML = t.emptyBac || t.emptyFiliere; notice.classList.remove("hidden"); cont.classList.add("hidden"); return;
+    notice.innerHTML = fBacs.length === 0
+      ? `<p style="margin-bottom:0.85rem;">${t.emptyBac || t.emptyFiliere}</p><button class="btn-primary btn-sm" onclick="goContribute('${currentBacFiliere}')">${cBtn}</button>`
+      : (t.emptyBac || t.emptyFiliere);
+    notice.classList.remove("hidden"); cont.classList.add("hidden"); return;
   }
   notice.classList.add("hidden"); cont.classList.remove("hidden");
 
@@ -281,6 +329,7 @@ function renderBacs() {
           ${b.dt_url ? `<button class="btn-sm" onclick="openBacDoc('${b.id}', 'dt_url', 'Doc Ressource')">Doc Ressource</button>` : ''}
           ${b.dr_url ? `<button class="btn-sm" onclick="openBacDoc('${b.id}', 'dr_url', 'Doc Réponse')">Doc Réponse</button>` : ''}
           ${b.corrige_url ? `<button class="btn-sm btn-primary" onclick="openBacDoc('${b.id}', 'corrige_url', 'Corrigé')">Corrigé</button>` : ''}
+          <button class="btn-sm share-btn" onclick="shareItem('bac', '${b.id}', this)" title="Partager">🔗</button>
         </div>
       </div>`;
   }).join("");
@@ -347,10 +396,7 @@ function calcBin() {
 
 function toEmbedUrl(raw, mode) {
   if (!raw) return "";
-  if (mode === "video") {
-    const m = raw.match(/(?:v=|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
-    return m ? `https://www.youtube-nocookie.com/embed/${m[1]}` : raw;
-  }
+  if (mode === "video") { const m = raw.match(/(?:v=|youtu\.be\/)([A-Za-z0-9_-]{6,})/); return m ? `https://www.youtube-nocookie.com/embed/${m[1]}` : raw; }
   const d = raw.match(/drive\.google\.com\/file\/d\/([^/]+)/);
   return d ? `https://drive.google.com/file/d/${d[1]}/preview` : raw;
 }
@@ -364,11 +410,10 @@ function openBacDoc(id, field, label) {
 }
 function showDocModal(title, rawUrl, mode) {
   document.getElementById("modal-title").innerHTML = title;
-  if (!rawUrl) {
-    document.getElementById("modal-body").innerHTML = `<div class="empty-state">Document bientôt disponible.</div>`;
-  } else {
+  if (!rawUrl) { document.getElementById("modal-body").innerHTML = `<div class="empty-state">Document bientôt disponible.</div>`; }
+  else {
     const embed = toEmbedUrl(rawUrl, mode);
-    document.getElementById("modal-body").innerHTML = `<div style="margin-bottom:0.75rem; display:flex; justify-content:flex-end;"><a class="btn btn-sm btn-primary" href="${rawUrl}" target="_blank" rel="noopener">Ouvrir / Télécharger ↗</a></div><iframe src="${embed}" style="width:100%; height:62vh; border:1px solid var(--border); border-radius:6px;" allowfullscreen></iframe>`;
+    document.getElementById("modal-body").innerHTML = `<div style="margin-bottom:0.75rem;display:flex;justify-content:flex-end;"><a class="btn btn-sm btn-primary" href="${rawUrl}" target="_blank" rel="noopener">Ouvrir / Télécharger ↗</a></div><iframe src="${embed}" style="width:100%;height:62vh;border:1px solid var(--border);border-radius:6px;" allowfullscreen></iframe>`;
   }
   document.getElementById("modal-backdrop").classList.add("open");
 }
@@ -398,10 +443,23 @@ async function submitContrib(e) {
   finally { btn.disabled = false; }
 }
 
+function applyUrlParams() {
+  const sp = new URLSearchParams(location.search);
+  const tab = sp.get("tab"), f = sp.get("f"), q = sp.get("q") || sp.get("y");
+  if (tab === "bac") {
+    if (f && BAC_FILIERES.includes(f)) currentBacFiliere = f;
+    if (q) document.getElementById("bac-search-input").value = q;
+    switchTab("bac");
+  } else {
+    if (f && FILIERES.includes(f)) currentFiliere = f;
+    if (q) document.getElementById("search-input").value = q;
+    if (tab && ["courses", "qcm", "tools", "formulaire", "contribute", "about"].includes(tab)) switchTab(tab);
+  }
+}
+
 applyTheme(localStorage.getItem("pico_si_theme") || "light");
+applyUrlParams();
 setLang(currentLang);
 calcGear(); calcRdm(); calcTorsion(); calcMotor(); calcBin();
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('/sw.js').catch(() => {});
-}
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js').catch(() => {}); }
 // END_APP
