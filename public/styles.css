@@ -207,4 +207,7 @@ main { max-width: 1500px; margin: 0 auto; padding: 1.25rem 1.25rem 5rem; }
 .fav-btn:hover { background: transparent; color: var(--warn); transform: scale(1.1); }
 .fav-btn.active { color: #f59e0b; }
 .fav-chip.active { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); }
+.unit-group { margin-bottom: 1.5rem; }
+.unit-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.7rem; padding: 0.35rem 0.65rem; background: var(--surface-alt); border-inline-start: 3px solid var(--accent); border-radius: 4px; font-size: 0.92rem; font-weight: 600; }
+.share-btn { font-size: 0.78rem; padding: 0.28rem 0.5rem; }
 /* END_STYLES */
