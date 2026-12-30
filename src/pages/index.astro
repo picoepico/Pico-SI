@@ -33,7 +33,7 @@ const picoPayload = JSON.stringify({ initialLessons, initialBacs }).replace(/</g
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Pico SI" />
   <meta property="og:title" content="Pico SI — Sciences de l'Ingénieur (Maroc)" />
-  <meta property="og:description" content="Plateforme gratuite et sans publicité : Cours, Examens BAC (STM/STE), Formules, Outils SI hors-ligne et anas-bot." />
+  <meta property="og:description" content="Plateforme gratuite et sans publicité : Cours, Examens BAC (STM/STE/SMB), Formules, Outils SI hors-ligne et anas-bot." />
   <meta property="og:url" content="https://pico-si.pico-si.workers.dev/" />
   <meta property="og:image" content="https://pico-si.pico-si.workers.dev/icon-512.png" />
   <meta property="og:image:width" content="512" />
@@ -63,6 +63,7 @@ const picoPayload = JSON.stringify({ initialLessons, initialBacs }).replace(/</g
           <button onclick="setLang('en')" id="lang-en">EN</button>
         </div>
         <button class="btn-sm" onclick="toggleTheme()" title="Mode Sombre/Clair"><span id="theme-icon">☾</span></button>
+        <button class="btn-sm" onclick="openSettings('settings')" title="Paramètres &amp; À propos">⚙</button>
       </div>
     </div>
     <nav class="nav-bar">
@@ -73,7 +74,6 @@ const picoPayload = JSON.stringify({ initialLessons, initialBacs }).replace(/</g
         <button class="nav-tab" data-tab="tools" onclick="switchTab('tools')" data-i18n="navTools">Outils SI</button>
         <button class="nav-tab" data-tab="formulaire" onclick="switchTab('formulaire')" data-i18n="navFormulas">Formules</button>
         <button class="nav-tab" data-tab="contribute" onclick="switchTab('contribute')" data-i18n="navContribute">Contribuer</button>
-        <button class="nav-tab" data-tab="about" onclick="switchTab('about')" data-i18n="navAbout">À propos</button>
       </div>
     </nav>
   </header>
@@ -234,33 +234,18 @@ const picoPayload = JSON.stringify({ initialLessons, initialBacs }).replace(/</g
         </div>
       </div>
     </section>
-
-    <section id="tab-about" class="hidden">
-      <div class="two-col">
-        <div class="tool-box">
-          <div class="about-profile">
-            <div class="avatar-box">A·SI</div>
-            <div>
-              <h3 data-i18n="aboutCreatorTitle">Anass Ouaddaf — Fondateur de Pico SI</h3>
-              <p class="tool-sub" style="margin:0;" data-i18n="aboutCreatorSub">Élève en 2ème Bac Sciences et Technologies Mécaniques (2STM) · Maroc</p>
-            </div>
-          </div>
-          <p style="font-size:0.9rem; margin-bottom:0.85rem;" data-i18n="aboutMission1"><strong>Pico SI</strong> est une plateforme éducative gratuite et sans publicité, créée dans le cadre du partage du savoir pour aider les élèves des filières techniques et scientifiques marocaines (TCT, 1STE, 1STM, 2STE, 2STM, 2SMB).</p>
-          <p style="font-size:0.9rem; color:var(--text-muted);" data-i18n="aboutMission2">L'objectif est de regrouper des cours clairs, les annales du Baccalauréat, des outils de calcul et l'assistant intelligent <strong>anas-bot</strong> dédié uniquement aux Sciences de l'Ingénieur.</p>
-        </div>
-        <div class="tool-box">
-          <h3 data-i18n="aboutContactTitle">Contact &amp; Réseaux Sociaux</h3>
-          <p class="tool-sub" data-i18n="aboutContactSub">Pour proposer une amélioration ou collaborer sur du contenu :</p>
-          <div class="social-list">
-            <a href="mailto:anasouaddaf@gmail.com" class="social-item"><span>Email</span><span class="mono" style="color:var(--accent-text);">anasouaddaf@gmail.com</span></a>
-            <a href="https://instagram.com/pico.epico" target="_blank" rel="noopener" class="social-item"><span>Instagram</span><span class="mono" style="color:var(--accent-text);">@pico.epico</span></a>
-            <a href="https://t.me/pico_epico" target="_blank" rel="noopener" class="social-item"><span>Telegram</span><span class="mono" style="color:var(--accent-text);">t.me/pico_epico</span></a>
-            <a href="https://github.com/picoepico/Pico-SI" target="_blank" rel="noopener" class="social-item"><span>GitHub</span><span class="mono" style="color:var(--accent-text);">picoepico/Pico-SI</span></a>
-          </div>
-        </div>
-      </div>
-    </section>
   </main>
+
+  <footer class="site-footer no-print">
+    <span>Pico SI (<span class="mono">p·SI</span>) · Anas Ouaddaf</span>
+    <div style="display:flex; gap:0.5rem;">
+      <button class="btn-sm" onclick="openSettings('about')" data-i18n="navAbout">À propos</button>
+      <button class="btn-sm" onclick="openSettings('settings')">⚙</button>
+    </div>
+  </footer>
+
+  <button id="scroll-top-btn" class="scroll-top-btn hidden no-print" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Haut">↑</button>
+  <div id="pico-toast" class="toast hidden"></div>
 
   <button class="bot-fab" onclick="toggleBot()"><span class="bot-dot"></span><span class="mono">anas-bot</span></button>
 
@@ -307,6 +292,7 @@ const picoPayload = JSON.stringify({ initialLessons, initialBacs }).replace(/</g
   <script src="/i18n.js" defer></script>
   <script src="/qcms.js" defer></script>
   <script src="/formulas.js" defer></script>
+  <script src="/theme.js" defer></script>
   <script src="/app.js" defer></script>
   <script src="/bot.js" defer></script>
 </body>
