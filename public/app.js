@@ -81,8 +81,8 @@ async function shareItem(kind, id, btn) {
   }
   try {
     await navigator.clipboard.writeText(url);
+    if (typeof showToast === "function") showToast(currentLang === "ar" ? "تم نسخ الرابط ✓" : currentLang === "en" ? "Link copied ✓" : "Lien copié ✓");
     if (btn) { const old = btn.textContent; btn.textContent = "✓"; setTimeout(() => { btn.textContent = old; }, 1400); }
-  } catch { prompt("Lien :", url); }
 }
 
 function setLang(lang) {
