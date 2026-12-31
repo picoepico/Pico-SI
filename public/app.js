@@ -83,6 +83,7 @@ async function shareItem(kind, id, btn) {
     await navigator.clipboard.writeText(url);
     if (typeof showToast === "function") showToast(currentLang === "ar" ? "تم نسخ الرابط ✓" : currentLang === "en" ? "Link copied ✓" : "Lien copié ✓");
     if (btn) { const old = btn.textContent; btn.textContent = "✓"; setTimeout(() => { btn.textContent = old; }, 1400); }
+  } catch { prompt("Lien :", url); }
 }
 
 function setLang(lang) {
@@ -107,16 +108,8 @@ function setLang(lang) {
   renderFilierePills(); renderCourses(); renderBacs(); renderQcm(); renderFormulas();
 }
 
-function applyTheme(theme) {
-  document.documentElement.setAttribute("data-theme", theme);
-  localStorage.setItem("pico_si_theme", theme);
-  const icon = document.getElementById("theme-icon");
-  if (icon) icon.textContent = theme === "dark" ? "☀" : "☾";
-}
-function toggleTheme() { applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"); }
-
 function switchTab(tab) {
-  ["courses", "bac", "qcm", "tools", "formulaire", "contribute", "about"].forEach(t => {
+  ["courses", "bac", "qcm", "tools", "formulaire", "contribute"].forEach(t => {
     document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
   });
   document.querySelectorAll(".nav-tab[data-tab]").forEach(btn => btn.classList.toggle("active", btn.getAttribute("data-tab") === tab));
@@ -453,11 +446,12 @@ function applyUrlParams() {
   } else {
     if (f && FILIERES.includes(f)) currentFiliere = f;
     if (q) document.getElementById("search-input").value = q;
-    if (tab && ["courses", "qcm", "tools", "formulaire", "contribute", "about"].includes(tab)) switchTab(tab);
+    if (tab === "about") openSettings("about");
+    else if (tab === "settings") openSettings("settings");
+    else if (tab && ["courses", "qcm", "tools", "formulaire", "contribute"].includes(tab)) switchTab(tab);
   }
 }
 
-applyTheme(localStorage.getItem("pico_si_theme") || "light");
 applyUrlParams();
 setLang(currentLang);
 calcGear(); calcRdm(); calcTorsion(); calcMotor(); calcBin();
