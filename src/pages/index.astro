@@ -237,11 +237,8 @@ const picoPayload = JSON.stringify({ initialLessons, initialBacs }).replace(/</g
   </main>
 
   <footer class="site-footer no-print">
-    <span>Pico SI (<span class="mono">p·SI</span>) · Anas Ouaddaf</span>
-    <div style="display:flex; gap:0.5rem;">
-      <button class="btn-sm" onclick="openSettings('about')" data-i18n="navAbout">À propos</button>
-      <button class="btn-sm" onclick="openSettings('settings')">⚙</button>
-    </div>
+    <span>Pico SI</span>
+    <span class="mono" style="color:var(--accent-text); font-weight:600;">p·SI</span>
   </footer>
 
   <button id="scroll-top-btn" class="scroll-top-btn hidden no-print" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Haut">↑</button>
