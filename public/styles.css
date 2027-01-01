@@ -231,4 +231,7 @@ button:active, .btn:active { transform: scale(0.97); }
 .site-footer { max-width: 1500px; margin: 0 auto; padding: 1rem 1.25rem 4.5rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; font-size: 0.8rem; color: var(--text-muted); }
 .scroll-top-btn { position: fixed; bottom: 1.15rem; inset-inline-start: 1.15rem; z-index: 75; border-radius: 99px; padding: 0.5rem 0.8rem; font-weight: 700; box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
 .toast { position: fixed; bottom: 4.5rem; left: 50%; transform: translateX(-50%); z-index: 120; background: var(--text); color: var(--surface); padding: 0.45rem 0.9rem; border-radius: 99px; font-size: 0.82rem; font-weight: 500; box-shadow: 0 4px 14px rgba(0,0,0,0.18); animation: picoFadeUp 0.16s ease both; }
+.katex { direction: ltr; unicode-bidi: isolate; font-size: 1.02em; }
+.katex-display { margin: 0.45rem 0; overflow-x: auto; overflow-y: hidden; direction: ltr; }
+.formula-eq .katex { font-size: 0.98em; }
 /* END_STYLES */
