@@ -3,10 +3,34 @@ let pendingImageDataUrl = '';
 let activeLessonId = null;
 
 function formatBotHtml(raw) {
-  const safe = raw.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  return safe
+  const cleaned = raw.replace(/`(\$\$?[\s\S]*?\$\$?)`/g, '$1');
+  const mathTokens = [];
+  const withHolders = cleaned.replace(/(\$\$[\s\S]+?\$\$|\$[^\n$]+?\$)/g, (m) => {
+    const idx = mathTokens.length;
+    mathTokens.push(m);
+    return `@@MATH_${idx}@@`;
+  });
+  const safe = withHolders.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  let html = safe
     .replace(/`([^`\n]+)`/g, '<code class="bot-code">$1</code>')
     .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+  return html.replace(/@@MATH_(\d+)@@/g, (_, i) => {
+    const m = mathTokens[Number(i)] || '';
+    return m.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  });
+}
+
+function renderBotMath(el) {
+  if (!el || typeof window.renderMathInElement !== 'function') return;
+  try {
+    window.renderMathInElement(el, {
+      delimiters: [
+        { left: '$$', right: '$$', display: true },
+        { left: '$', right: '$', display: false },
+      ],
+      throwOnError: false,
+    });
+  } catch {}
 }
 
 function buildCourseContext(query) {
@@ -234,6 +258,7 @@ async function sendBotMsg(e) {
         }
       }
       const finalState = renderStreamOutput(bubble, fullRaw) || { isBlocked: false, clean: fullRaw };
+      renderBotMath(bubble.span);
       if (!finalState.isBlocked && finalState.clean) {
         botHistory.push({ role: 'user', content: q || '[Image SI]' });
         botHistory.push({ role: 'assistant', content: finalState.clean });
@@ -242,6 +267,7 @@ async function sendBotMsg(e) {
       const data = await res.json();
       bubble.div.className = 'msg ' + (data.in_si_scope === false ? 'msg-blocked' : 'msg-bot');
       bubble.span.innerHTML = formatBotHtml(data.reply || 'Aucune réponse reçue.');
+      renderBotMath(bubble.span);
       if (data.in_si_scope !== false && data.reply) {
         botHistory.push({ role: 'user', content: q || '[Image SI]' });
         botHistory.push({ role: 'assistant', content: data.reply });
