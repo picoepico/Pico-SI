@@ -49,6 +49,8 @@ const SETTINGS_TXT = {
   }
 };
 
+const ico = (name, size = 15) => (window.picoIcon ? window.picoIcon(name, size) : '');
+
 function hexToRgb(hex) {
   const m = /^#?([0-9a-f]{6})$/i.exec((hex || '').trim());
   if (!m) return { r: 9, g: 105, b: 218 };
@@ -89,7 +91,6 @@ function applyAccentColor(hex, saveRecent) {
   const { h, s, l } = rgbToHsl(r, g, b);
   const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
 
-  // Adaptation automatique pour garantir la lisibilité de toute couleur choisie
   const btnL = isDark ? Math.max(l, 52) : l;
   const accentVal = isDark && l < 52 ? `hsl(${h}, ${s}%, ${btnL}%)` : hex;
   const fgLum = isDark && l < 52 ? 0.45 : relLuminance(r, g, b);
@@ -122,7 +123,7 @@ function applyTheme(theme) {
   document.documentElement.setAttribute('data-theme', theme);
   localStorage.setItem('pico_si_theme', theme);
   const icon = document.getElementById('theme-icon');
-  if (icon) icon.textContent = theme === 'dark' ? '☀' : '☾';
+  if (icon) icon.innerHTML = window.picoIcon ? window.picoIcon(theme === 'dark' ? 'sun' : 'moon', 15) : (theme === 'dark' ? '☀' : '☾');
   applyAccentColor(currentAccentHex, false);
 }
 
@@ -158,8 +159,8 @@ function renderSettingsModal() {
 
   const tabsHtml = `
     <div id="settings-modal-root" class="settings-tabs">
-      <button type="button" class="btn-sm ${settingsTab === 'settings' ? 'btn-primary' : ''}" onclick="openSettings('settings')">⚙ ${tx.settings}</button>
-      <button type="button" class="btn-sm ${settingsTab === 'about' ? 'btn-primary' : ''}" onclick="openSettings('about')">ℹ ${tx.about}</button>
+      <button type="button" class="btn-sm ${settingsTab === 'settings' ? 'btn-primary' : ''}" onclick="openSettings('settings')">${ico('settings', 14)} ${tx.settings}</button>
+      <button type="button" class="btn-sm ${settingsTab === 'about' ? 'btn-primary' : ''}" onclick="openSettings('about')">${ico('info', 14)} ${tx.about}</button>
     </div>`;
 
   if (settingsTab === 'about') {
@@ -182,8 +183,9 @@ function renderSettingsModal() {
     return;
   }
 
+  const checkMark = ico('check', 14) || '✓';
   const presetsHtml = THEME_PRESETS.map(p =>
-    `<button type="button" class="swatch ${currentAccentHex === p.hex ? 'active' : ''}" style="background:${p.hex};" onclick="applyAccentColor('${p.hex}', true)" title="${p.name}" aria-label="${p.name}">${currentAccentHex === p.hex ? '✓' : ''}</button>`
+    `<button type="button" class="swatch ${currentAccentHex === p.hex ? 'active' : ''}" style="background:${p.hex};" onclick="applyAccentColor('${p.hex}', true)" title="${p.name}" aria-label="${p.name}">${currentAccentHex === p.hex ? checkMark : ''}</button>`
   ).join('');
 
   const recentsHtml = recentColors.length ? `
@@ -193,7 +195,7 @@ function renderSettingsModal() {
         <button type="button" class="btn-sm" style="padding:0.12rem 0.45rem;font-size:0.72rem;" onclick="clearRecentColors()">${tx.clearRecents}</button>
       </div>
       <div class="swatch-row">
-        ${recentColors.map(c => `<button type="button" class="swatch ${currentAccentHex === c ? 'active' : ''}" style="background:${c};" onclick="applyAccentColor('${c}', true)" title="${c}">${currentAccentHex === c ? '✓' : ''}</button>`).join('')}
+        ${recentColors.map(c => `<button type="button" class="swatch ${currentAccentHex === c ? 'active' : ''}" style="background:${c};" onclick="applyAccentColor('${c}', true)" title="${c}">${currentAccentHex === c ? checkMark : ''}</button>`).join('')}
       </div>
     </div>` : '';
 
