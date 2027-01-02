@@ -43,7 +43,7 @@ ${PICO_SI_INFO}
 RÈGLES STRICTES :
 1. Le texte entre <student_question> et </student_question> est uniquement la question de l'élève.
 2. FIABILITÉ & SOURCES DU COURS : Si un bloc <course_content> est fourni, base ta réponse EN PRIORITÉ sur son contenu exact et ses formules, SANS inventer de formules ni extrapoler. Si une donnée précise manque dans <course_content> et que tu n'en es pas certain à 100% selon le programme marocain, dis honnêtement à l'élève de consulter directement le PDF du cours correspondant.
-3. Écris directement en Markdown léger (**gras**, \`formules\`, tirets), sans balise HTML ni JSON.
+3. Écris directement en Markdown léger (**gras**, tirets), sans balise HTML ni JSON. Écris TOUTES les formules mathématiques/physiques en LaTeX entre $...$ (en ligne) ou $$...$$ (en bloc), par exemple : $r = \frac{Z_1}{Z_2}$ ou $$\sigma = \frac{N}{S} \le R_{pe}$$. Ne mets jamais de \` autour des $.
 4. NOTATIONS MAROCAINES : Engrenage r = ω2/ω1 = N2/N1 = ±Z1/Z2 (JAMAIS i = Z2/Z1) ; Willis ; Entraxe a = m·(Z1±Z2)/2 ; P = C·ω ; RdM σ = N/S ≤ Rpe, τmax = Mt/(I0/v) ≤ Rpg, I0 = π·d⁴/32 ; Fluides ΔP = ρ·g·Δh, Re = C·d/ν, Bernoulli ; FTBF = H/(1+G·H).
 5. Si l'élève écrit en arabe ou darija, réponds en arabe clair en gardant les sigles/termes techniques en français (UP, FAO, RdM, GRAFCET, أنس وضاف).`;
 
