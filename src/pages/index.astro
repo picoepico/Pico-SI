@@ -63,8 +63,8 @@ const picoPayload = JSON.stringify({ initialLessons, initialBacs }).replace(/</g
           <button onclick="setLang('ar')" id="lang-ar">AR</button>
           <button onclick="setLang('en')" id="lang-en">EN</button>
         </div>
-        <button class="btn-sm" onclick="toggleTheme()" title="Mode Sombre/Clair"><span id="theme-icon">☾</span></button>
-        <button class="btn-sm" onclick="openSettings('settings')" title="Paramètres &amp; À propos">⚙</button>
+        <button class="btn-sm" onclick="toggleTheme()" title="Mode Sombre/Clair"><span id="theme-icon"><span data-icon="moon" data-size="15"></span></span></button>
+        <button class="btn-sm" onclick="openSettings('settings')" title="Paramètres &amp; À propos"><span data-icon="settings" data-size="15"></span></button>
       </div>
     </div>
     <nav class="nav-bar">
@@ -188,7 +188,7 @@ const picoPayload = JSON.stringify({ initialLessons, initialBacs }).replace(/</g
     <section id="tab-formulaire" class="hidden">
       <div class="section-head" style="margin-top:0;">
         <h2 data-i18n="formulasTitle">Formulaire officiel SI — Toutes les relations clés</h2>
-        <button class="btn-sm no-print" onclick="window.print()" data-i18n="btnPrintFormulas">Imprimer / PDF</button>
+        <button class="btn-sm no-print" onclick="window.print()"><span data-icon="printer" data-size="14"></span><span data-i18n="btnPrintFormulas">Imprimer / PDF</span></button>
       </div>
       <div class="search-panel no-print">
         <div class="search-row">
@@ -238,11 +238,11 @@ const picoPayload = JSON.stringify({ initialLessons, initialBacs }).replace(/</g
   </main>
 
   <footer class="site-footer no-print">
-    <span>Pico SI</span>
+    <span>Pico SI · Anas Ouaddaf</span>
     <span class="mono" style="color:var(--accent-text); font-weight:600;">p·SI</span>
   </footer>
 
-  <button id="scroll-top-btn" class="scroll-top-btn hidden no-print" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Haut">↑</button>
+  <button id="scroll-top-btn" class="scroll-top-btn hidden no-print" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Haut"><span data-icon="arrowUp" data-size="16"></span></button>
   <div id="pico-toast" class="toast hidden"></div>
 
   <button class="bot-fab" onclick="toggleBot()"><span class="bot-dot"></span><span class="mono">anas-bot</span></button>
@@ -251,9 +251,9 @@ const picoPayload = JSON.stringify({ initialLessons, initialBacs }).replace(/</g
     <div class="bot-head">
       <div style="display:flex; align-items:center; gap:0.45rem;"><span class="bot-dot"></span><strong class="mono">anas-bot</strong><span class="module-code">SI Only</span></div>
       <div style="display:flex; gap:0.35rem;">
-        <button class="btn-sm" onclick="clearBotChat()" title="Nouvelle discussion">🗑</button>
-        <button class="btn-sm" id="bot-expand-btn" onclick="toggleBotExpand()" title="Agrandir / Réduire">⤢</button>
-        <button class="btn-sm" onclick="toggleBot()">✕</button>
+        <button class="btn-sm" onclick="clearBotChat()" title="Nouvelle discussion"><span data-icon="trash" data-size="14"></span></button>
+        <button class="btn-sm" id="bot-expand-btn" onclick="toggleBotExpand()" title="Agrandir / Réduire"><span data-icon="expand" data-size="14"></span></button>
+        <button class="btn-sm" onclick="toggleBot()"><span data-icon="close" data-size="14"></span></button>
       </div>
     </div>
     <div class="bot-context"><span id="bot-context-label">Contexte: 2STM · Général</span><span>SI Guardrail</span></div>
@@ -269,19 +269,19 @@ const picoPayload = JSON.stringify({ initialLessons, initialBacs }).replace(/</g
         <img id="bot-img-thumb" alt="Aperçu" />
         <span class="mono" style="font-size:0.75rem; color:var(--text-muted);">Image prête</span>
       </div>
-      <button type="button" class="btn-sm" onclick="clearBotImage()">✕</button>
+      <button type="button" class="btn-sm" onclick="clearBotImage()"><span data-icon="close" data-size="13"></span></button>
     </div>
     <form class="bot-input-row" onsubmit="sendBotMsg(event)">
       <input type="file" id="bot-img-input" accept="image/*" hidden onchange="handleBotImage(event)" />
-      <button type="button" class="btn-sm" onclick="document.getElementById('bot-img-input').click()" title="Envoyer une photo">📷</button>
+      <button type="button" class="btn-sm" onclick="document.getElementById('bot-img-input').click()" title="Envoyer une photo"><span data-icon="camera" data-size="15"></span></button>
       <input type="text" id="bot-input" placeholder="Pose une question SI..." autocomplete="off" />
-      <button type="submit" class="btn-primary btn-sm" id="bot-send-btn">➤</button>
+      <button type="submit" class="btn-primary btn-sm" id="bot-send-btn"><span data-icon="send" data-size="14"></span></button>
     </form>
   </aside>
 
   <div class="modal-backdrop" id="modal-backdrop" onclick="if(event.target===this) closeModal()">
     <div class="modal">
-      <div class="modal-head"><strong id="modal-title">Document</strong><button class="btn-sm" onclick="closeModal()">✕</button></div>
+      <div class="modal-head"><strong id="modal-title">Document</strong><button class="btn-sm" onclick="closeModal()"><span data-icon="close" data-size="15"></span></button></div>
       <div class="modal-body" id="modal-body"></div>
     </div>
   </div>
@@ -292,6 +292,7 @@ const picoPayload = JSON.stringify({ initialLessons, initialBacs }).replace(/</g
   <script src="/i18n.js" defer></script>
   <script src="/qcms.js" defer></script>
   <script src="/formulas.js" defer></script>
+  <script src="/icons.js" defer></script>
   <script src="/theme.js" defer></script>
   <script src="/app.js" defer></script>
   <script src="/bot.js" defer></script>
