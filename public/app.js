@@ -26,6 +26,10 @@ let botContext = "2STM · Général";
 let turnstileToken = "";
 let turnstileRendered = false;
 
+function icon(name, size = 14, filled = false) {
+  return window.picoIcon ? window.picoIcon(name, size, filled) : "";
+}
+
 function toggleDone(id) {
   completedIds = completedIds.includes(id) ? completedIds.filter(x => x !== id) : [...completedIds, id];
   localStorage.setItem("pico_si_done", JSON.stringify(completedIds));
@@ -46,7 +50,7 @@ function toggleFav(kind, id) {
     return;
   }
   const title = currentLang === "ar" ? "تأكيد الإزالة" : currentLang === "en" ? "Confirm removal" : "Confirmation";
-  const msg = currentLang === "ar" ? "هل تريد فعلاً إزالة هذا العنصر من المفضلة (★)؟" : currentLang === "en" ? "Remove this item from favorites (★)?" : "Retirer cet élément des favoris (★) ?";
+  const msg = currentLang === "ar" ? "هل تريد فعلاً إزالة هذا العنصر من المفضلة؟" : currentLang === "en" ? "Remove this item from favorites?" : "Retirer cet élément des favoris ?";
   const yes = currentLang === "ar" ? "إزالة" : currentLang === "en" ? "Remove" : "Retirer";
   const no = currentLang === "ar" ? "إلغاء" : currentLang === "en" ? "Cancel" : "Annuler";
   document.getElementById("modal-title").textContent = title;
@@ -82,7 +86,7 @@ async function shareItem(kind, id, btn) {
   try {
     await navigator.clipboard.writeText(url);
     if (typeof showToast === "function") showToast(currentLang === "ar" ? "تم نسخ الرابط ✓" : currentLang === "en" ? "Link copied ✓" : "Lien copié ✓");
-    if (btn) { const old = btn.textContent; btn.textContent = "✓"; setTimeout(() => { btn.textContent = old; }, 1400); }
+    if (btn) { const old = btn.innerHTML; btn.innerHTML = icon("check", 14); setTimeout(() => { btn.innerHTML = old; }, 1400); }
   } catch { prompt("Lien :", url); }
 }
 
@@ -141,7 +145,7 @@ function renderFilierePills() {
     { id: "Normale", label: t.filterNormale || "Normale" },
     { id: "Rattrapage", label: t.filterRattrapage || "Rattrapage" }
   ].map(s => `<button class="tag-chip ${!filterFavBacs && s.id === currentBacSession ? "active" : ""}" onclick="setBacSession('${s.id}')">${s.label}</button>`).join("") +
-  `<button class="tag-chip fav-chip ${filterFavBacs ? "active" : ""}" onclick="toggleFavBacFilter()">★ ${favLabel}</button>`;
+  `<button class="tag-chip fav-chip ${filterFavBacs ? "active" : ""}" onclick="toggleFavBacFilter()">${icon("star", 12, true)} ${favLabel}</button>`;
   document.getElementById("qcm-filiere-pills").innerHTML =
     `<button class="filiere-btn ${currentQcmTrack === "all" ? "active" : ""}" onclick="selectQcmTrack('all')">${t.qcmAllTracks || "Toutes"}</button>` +
     FILIERES.map(f => `<button class="filiere-btn ${f === currentQcmTrack ? "active" : ""}" onclick="selectQcmTrack('${f}')">${f}</button>`).join("");
@@ -199,7 +203,7 @@ function renderLessonCard(l, t) {
         <div class="card-top">
           <span class="module-code">${l.code}</span>
           <div style="display:flex;align-items:center;gap:0.45rem;">
-            <button type="button" class="fav-btn ${isFav ? "active" : ""}" onclick="toggleFav('lesson', '${l.id}')" title="Favori">${isFav ? "★" : "☆"}</button>
+            <button type="button" class="fav-btn ${isFav ? "active" : ""}" onclick="toggleFav('lesson', '${l.id}')" title="Favori">${icon("star", 15, isFav)}</button>
             <label class="check-done"><input type="checkbox" ${isDone ? "checked" : ""} onchange="toggleDone('${l.id}')"><span>${t.doneLabel}</span></label>
           </div>
         </div>
@@ -210,10 +214,10 @@ function renderLessonCard(l, t) {
         <div class="card-actions">
           <div class="btn-group">
             <button class="btn-sm btn-primary" onclick="openLessonDoc('${l.id}', 'pdf')">${t.btnRead}</button>
-            <button class="btn-sm" onclick="openLessonDoc('${l.id}', 'video')">▶ ${t.btnVideo}</button>
+            <button class="btn-sm" onclick="openLessonDoc('${l.id}', 'video')">${icon("play", 13)} ${t.btnVideo}</button>
           </div>
           <div class="btn-group">
-            <button class="btn-sm share-btn" onclick="shareItem('lesson', '${l.id}', this)" title="Partager">🔗</button>
+            <button class="btn-sm share-btn" onclick="shareItem('lesson', '${l.id}', this)" title="Partager">${icon("share", 14)}</button>
             <button class="btn-sm mono" onclick="askBotForLesson('${l.id}')">${t.btnAskBot}</button>
           </div>
         </div>
@@ -238,7 +242,7 @@ function renderCourses() {
   const allTags = [...new Set(fLessons.flatMap(l => l.tags || []))];
   document.getElementById("tag-row").innerHTML =
     `<span class="tag-chip ${!filterFavLessons && activeTag === null ? "active" : ""}" onclick="filterFavLessons=false;setTag(null)">${t.allTags}</span>` +
-    `<span class="tag-chip fav-chip ${filterFavLessons ? "active" : ""}" onclick="toggleFavLessonFilter()">★ ${favLabel}</span>` +
+    `<span class="tag-chip fav-chip ${filterFavLessons ? "active" : ""}" onclick="toggleFavLessonFilter()">${icon("star", 12, true)} ${favLabel}</span>` +
     allTags.map(tag => `<span class="tag-chip ${activeTag === tag ? "active" : ""}" onclick="setTag('${tag}')">#${tag}</span>`).join("");
 
   const filtered = fLessons.filter(l => {
@@ -310,7 +314,7 @@ function renderBacs() {
           <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.25rem;">
             <span class="session-badge ${sClass}">${b.year} · ${sLabel}</span>
             <div style="display:flex;align-items:center;gap:0.45rem;">
-              <button type="button" class="fav-btn ${isFav ? "active" : ""}" onclick="toggleFav('bac', '${b.id}')" title="Favori">${isFav ? "★" : "☆"}</button>
+              <button type="button" class="fav-btn ${isFav ? "active" : ""}" onclick="toggleFav('bac', '${b.id}')" title="Favori">${icon("star", 15, isFav)}</button>
               <label class="check-done"><input type="checkbox" ${isDone ? "checked" : ""} onchange="toggleBacDone('${b.id}')"><span>${t.bacDoneLabel || "Fait"}</span></label>
             </div>
           </div>
@@ -322,19 +326,17 @@ function renderBacs() {
           ${b.dt_url ? `<button class="btn-sm" onclick="openBacDoc('${b.id}', 'dt_url', 'Doc Ressource')">Doc Ressource</button>` : ''}
           ${b.dr_url ? `<button class="btn-sm" onclick="openBacDoc('${b.id}', 'dr_url', 'Doc Réponse')">Doc Réponse</button>` : ''}
           ${b.corrige_url ? `<button class="btn-sm btn-primary" onclick="openBacDoc('${b.id}', 'corrige_url', 'Corrigé')">Corrigé</button>` : ''}
-          <button class="btn-sm share-btn" onclick="shareItem('bac', '${b.id}', this)" title="Partager">🔗</button>
+          <button class="btn-sm share-btn" onclick="shareItem('bac', '${b.id}', this)" title="Partager">${icon("share", 14)}</button>
         </div>
       </div>`;
   }).join("");
 }
+
 function renderAppMath(el) {
   if (!el || typeof window.renderMathInElement !== "function") return;
   try {
     window.renderMathInElement(el, {
-      delimiters: [
-        { left: "$$", right: "$$", display: true },
-        { left: "$", right: "$", display: false }
-      ],
+      delimiters: [{ left: "$$", right: "$$", display: true }, { left: "$", right: "$", display: false }],
       throwOnError: false
     });
   } catch {}
@@ -347,8 +349,9 @@ function renderFormulas() {
     if (!items.length) return "";
     return `<div class="tool-box"><div class="formula-card-title">${sec.title[currentLang] || sec.title.fr}</div>${items.map(it => `<div class="formula-row"><div><div>${it.label[currentLang] || it.label.fr}</div>${it.note ? `<div class="formula-note">${it.note}</div>` : ''}</div><span class="formula-eq">${it.eq}</span></div>`).join("")}</div>`;
   }).filter(Boolean);
-  document.getElementById("formula-grid").innerHTML = cards.length ? cards.join("") : `<div class="empty-state">Aucune formule trouvée.</div>`;
-  renderAppMath(document.getElementById("formula-grid"));
+  const grid = document.getElementById("formula-grid");
+  grid.innerHTML = cards.length ? cards.join("") : `<div class="empty-state">Aucune formule trouvée.</div>`;
+  renderAppMath(grid);
 }
 
 function updateBar(textId, fillId, done, total) {
@@ -359,7 +362,8 @@ function updateBar(textId, fillId, done, total) {
 
 function renderQcm() {
   const list = currentQcmTrack === "all" ? QCMS : QCMS.filter(x => (x.tracks || []).includes(currentQcmTrack));
-  document.getElementById("qcm-container").innerHTML = list.map((item, idx) => {
+  const cont = document.getElementById("qcm-container");
+  cont.innerHTML = list.map((item, idx) => {
     const picked = qcmAnswered[item.id], showExp = picked !== undefined;
     return `
       <div class="qcm-card">
@@ -370,7 +374,7 @@ function renderQcm() {
       </div>`;
   }).join("");
   document.getElementById("qcm-score").textContent = `Score: ${list.filter(x => qcmAnswered[x.id] === x.ans).length} / ${list.length}`;
-  renderAppMath(document.getElementById("qcm-container"));
+  renderAppMath(cont);
 }
 function answerQcm(id, oi) { qcmAnswered[id] = oi; renderQcm(); }
 
