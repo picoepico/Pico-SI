@@ -327,6 +327,18 @@ function renderBacs() {
       </div>`;
   }).join("");
 }
+function renderAppMath(el) {
+  if (!el || typeof window.renderMathInElement !== "function") return;
+  try {
+    window.renderMathInElement(el, {
+      delimiters: [
+        { left: "$$", right: "$$", display: true },
+        { left: "$", right: "$", display: false }
+      ],
+      throwOnError: false
+    });
+  } catch {}
+}
 
 function renderFormulas() {
   const qEl = document.getElementById("formula-search-input"), q = qEl ? qEl.value.trim().toLowerCase() : "";
@@ -336,6 +348,7 @@ function renderFormulas() {
     return `<div class="tool-box"><div class="formula-card-title">${sec.title[currentLang] || sec.title.fr}</div>${items.map(it => `<div class="formula-row"><div><div>${it.label[currentLang] || it.label.fr}</div>${it.note ? `<div class="formula-note">${it.note}</div>` : ''}</div><span class="formula-eq">${it.eq}</span></div>`).join("")}</div>`;
   }).filter(Boolean);
   document.getElementById("formula-grid").innerHTML = cards.length ? cards.join("") : `<div class="empty-state">Aucune formule trouvée.</div>`;
+  renderAppMath(document.getElementById("formula-grid"));
 }
 
 function updateBar(textId, fillId, done, total) {
@@ -357,6 +370,7 @@ function renderQcm() {
       </div>`;
   }).join("");
   document.getElementById("qcm-score").textContent = `Score: ${list.filter(x => qcmAnswered[x.id] === x.ans).length} / ${list.length}`;
+  renderAppMath(document.getElementById("qcm-container"));
 }
 function answerQcm(id, oi) { qcmAnswered[id] = oi; renderQcm(); }
 
