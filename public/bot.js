@@ -78,7 +78,7 @@ function toggleBotExpand() {
   const drawer = document.getElementById('bot-drawer');
   const btn = document.getElementById('bot-expand-btn');
   const isExp = drawer.classList.toggle('expanded');
-  if (btn) btn.textContent = isExp ? '⤡' : '⤢';
+  if (btn) btn.innerHTML = window.picoIcon ? window.picoIcon(isExp ? 'shrink' : 'expand', 14) : (isExp ? '⤡' : '⤢');
 }
 
 function toggleBot(forceOpen) {
@@ -88,8 +88,8 @@ function toggleBot(forceOpen) {
   if (drawer.classList.contains('open') && document.getElementById('bot-messages').children.length === 0) {
     const lang = document.documentElement.lang || 'fr';
     appendBotBubble('bot', lang === 'ar'
-      ? 'مرحباً! أنا anas-bot، مساعدك السريع في علوم المهندس (SI). يمكنك طرح سؤال أو إرسال صورة تمرين 📷.'
-      : "Bonjour ! Je suis anas-bot (SI). Pose une question ou envoie la photo d'un exercice 📷.");
+      ? 'مرحباً! أنا anas-bot، مساعدك السريع في علوم المهندس (SI). يمكنك طرح سؤال أو إرسال صورة تمرين .'
+      : "Bonjour ! Je suis anas-bot (SI). Pose une question ou envoie la photo d'un exercice .");
   }
 }
 
@@ -210,7 +210,7 @@ async function sendBotMsg(e) {
 
   input.value = '';
   clearBotImage();
-  appendBotBubble('user', q || '📷 Exercice / Schéma', imgToSend);
+  appendBotBubble('user', q || ' Exercice / Schéma', imgToSend);
   btn.disabled = true;
 
   const ctxText = document.getElementById('bot-context-label')?.textContent?.replace('Contexte:', '').trim() || 'Général';
